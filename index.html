@@ -1,0 +1,1679 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ЯДРО — Прокачай себя</title>
+<style>
+/* ============================================================
+   ОБЩИЕ ТОКЕНЫ И БАЗА (одна копия на всё приложение)
+   ============================================================ */
+:root{
+  --bg0:#03060d;--bg1:#060c18;--panel:rgba(10,18,34,.72);--panelEdge:rgba(120,160,220,.18);
+  --gold:#c79a4e;--goldDim:#8a6d38;--ink:#dfeaff;--muted:#7d92b4;--cyan:#46b6ff;--cyanHot:#7fd6ff;
+  --body:#46e08a;--mind:#c07bff;--discipline:#3fb9ff;--projects:#ff8a3c;--money:#ffcb45;--social:#ff74c2;--energy:#46e8ff;--creativity:#ff5fd2;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--bg0)}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;color:var(--ink);
+  max-width:440px;margin:0 auto;position:relative;min-height:100vh;overflow-x:hidden;
+  background:
+    radial-gradient(120% 60% at 50% -6%, rgba(40,80,140,.28), transparent 55%),
+    radial-gradient(90% 50% at 50% 108%, rgba(30,60,120,.22), transparent 60%),
+    linear-gradient(180deg,#060c18 0%,#040810 60%,#03060d 100%);
+}
+body:before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.5;
+  background-image:radial-gradient(1px 1px at 20% 30%,rgba(255,255,255,.5),transparent),radial-gradient(1px 1px at 70% 20%,rgba(180,210,255,.4),transparent),radial-gradient(1px 1px at 40% 70%,rgba(255,255,255,.35),transparent),radial-gradient(1px 1px at 85% 60%,rgba(180,210,255,.4),transparent),radial-gradient(1px 1px at 60% 85%,rgba(255,255,255,.3),transparent),radial-gradient(1px 1px at 15% 80%,rgba(180,210,255,.3),transparent);
+  background-size:300px 300px;}
+.wrap{position:relative;z-index:1;padding:10px 14px 96px}
+
+/* topbar (общий для Профиль/Контуры/Главная/Аналитика — у Квестов своя шапка qHead) */
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:6px 2px 12px}
+.hexBtn{width:42px;height:46px;display:grid;place-items:center;color:var(--gold);
+  -webkit-clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);
+  border:1px solid var(--goldDim);background:linear-gradient(180deg,rgba(199,154,78,.10),rgba(199,154,78,.02));font-size:17px;cursor:pointer}
+.appTitle{text-align:center;line-height:1}
+.appTitle h1{font-size:23px;font-weight:800;letter-spacing:.5px;color:#f3e9d4;font-family:Georgia,"Times New Roman",serif;text-shadow:0 0 18px rgba(199,154,78,.25)}
+.appTitle span{font-size:10px;letter-spacing:3px;color:var(--muted);text-transform:lowercase}
+
+/* frame — рамка с золотыми засечками, общая для всех карточек на всех экранах */
+.frame{position:relative;border:1px solid var(--panelEdge);border-radius:14px;background:var(--panel);backdrop-filter:blur(3px)}
+.frame:before,.frame:after{content:"";position:absolute;width:14px;height:14px;border-color:var(--gold);opacity:.55}
+.frame:before{top:-1px;left:-1px;border-top:2px solid;border-left:2px solid;border-top-left-radius:14px}
+.frame:after{bottom:-1px;right:-1px;border-bottom:2px solid;border-right:2px solid;border-bottom-right-radius:14px}
+.frameTopLine{position:absolute;top:-1px;left:24px;right:24px;height:1px;background:linear-gradient(90deg,transparent,rgba(120,180,255,.5),transparent)}
+
+/* ============================================================
+   HERO — БОЛЬШОЙ ВАРИАНТ (Профиль, Главная)
+   Был ".hero" в обоих файлах с разной структурой статов —
+   переименован в .heroLg чтобы не путать с компактным .heroSm
+   ============================================================ */
+.heroLg{padding:14px;display:flex;gap:14px;margin-bottom:14px}
+.heroLg .heroPortrait{position:relative;width:118px;height:138px;flex:none}
+.heroLg .heroPortrait .ring{position:absolute;inset:0;border-radius:48% 48% 46% 46%/44%;border:1px solid rgba(120,170,240,.35);
+  box-shadow:0 0 24px rgba(60,120,220,.25) inset, 0 0 16px rgba(40,90,180,.2)}
+.heroLg .heroPortrait .pic{position:absolute;inset:6px;border-radius:46% 46% 44% 44%/42%;background-image:url('assets/avatar.jpg');background-size:cover;background-position:center top;-webkit-mask-image:radial-gradient(120% 100% at 50% 35%,#000 60%,transparent 92%);mask-image:radial-gradient(120% 100% at 50% 35%,#000 60%,transparent 92%)}
+.heroLg .heroPortrait .star{position:absolute;width:10px;height:10px;background:radial-gradient(circle,#cfe6ff,transparent 70%);filter:drop-shadow(0 0 4px #7fd6ff)}
+.heroLg .heroPortrait .s1{top:-3px;left:46%}.heroLg .heroPortrait .s2{left:-4px;top:46%}.heroLg .heroPortrait .s3{bottom:6px;left:42%}
+.heroLg .heroInfo{flex:1;min-width:0}
+.heroLg .heroName{font-size:24px;font-weight:800;display:flex;align-items:center;gap:8px}
+.heroLg .heroName .pen{font-size:13px;color:var(--muted)}
+.heroLg .heroSub{color:var(--muted);font-size:12px;line-height:1.5;margin:3px 0 0}
+.heroLg .heroSub b{color:var(--discipline);font-weight:700}
+.heroLg .heroSlogan{font-size:11.5px;color:#9fb3d2;font-style:italic;margin-top:6px}
+.heroLg .statRow{display:grid;grid-template-columns:1fr 1.3fr 1fr;gap:4px;margin-top:10px;padding-top:10px;border-top:1px solid rgba(120,160,220,.12)}
+.heroLg .statCol{text-align:center}
+.heroLg .statCol .k{font-size:9px;letter-spacing:1.2px;color:var(--muted);text-transform:uppercase}
+.heroLg .statCol .v{font-size:18px;font-weight:800;margin-top:3px;display:flex;align-items:center;justify-content:center;gap:3px;white-space:nowrap}
+.heroLg .statCol .v .up{color:var(--body);font-size:11px}
+.heroLg .statCol.rank .v{font-size:12px;color:var(--gold);gap:4px}
+.heroLg .statCol.rank .medal{width:17px;height:17px;border-radius:50%;background:radial-gradient(circle,#e9c878,#9a6b2a);display:inline-grid;place-items:center;font-size:8px;color:#3a2a10;box-shadow:0 0 8px rgba(220,180,90,.4);flex:none}
+.heroLg .statCol.xp .v{color:var(--cyanHot)}
+.heroLg .heroXp{margin-top:11px}
+.heroLg .heroXp.full{grid-column:1 / -1}
+.heroLg .heroXpBar{height:9px;border-radius:99px;background:rgba(255,255,255,.07);overflow:hidden;border:1px solid rgba(120,160,220,.12)}
+.heroLg .heroXpBar i{display:block;height:100%;border-radius:inherit;width:71%;background:linear-gradient(90deg,#2f7fd0,#6fd0ff);box-shadow:0 0 12px rgba(80,180,255,.7),inset 0 0 6px rgba(255,255,255,.3)}
+.heroLg .heroXpTxt{text-align:center;font-size:11px;color:var(--muted);margin-top:6px}
+
+/* ============================================================
+   HERO — КОМПАКТНЫЙ ВАРИАНТ (Контуры, Аналитика)
+   Был ".hero" с другой структурой — переименован в .heroSm
+   ============================================================ */
+.heroSm{padding:12px;display:flex;gap:12px;align-items:center;margin-bottom:16px}
+.heroSm .heroPortrait{position:relative;width:84px;height:92px;flex:none}
+.heroSm .heroPortrait .ring{position:absolute;inset:0;border-radius:48%;border:1px solid rgba(120,170,240,.35);box-shadow:0 0 20px rgba(60,120,220,.22) inset}
+.heroSm .heroPortrait .pic{position:absolute;inset:5px;border-radius:46%;background-image:url('assets/avatar.jpg');background-size:cover;background-position:center top;-webkit-mask-image:radial-gradient(120% 100% at 50% 35%,#000 62%,transparent 92%);mask-image:radial-gradient(120% 100% at 50% 35%,#000 62%,transparent 92%)}
+.heroSm .heroInfo{flex:1;min-width:0}
+.heroSm .heroName{font-size:21px;font-weight:800;display:flex;align-items:center;gap:7px}
+.heroSm .heroName .pen{font-size:12px;color:var(--muted)}
+.heroSm .heroSub{color:var(--muted);font-size:11.5px;line-height:1.45;margin-top:2px}
+.heroSm .heroSub b{color:var(--discipline);font-weight:700}
+.heroSm .heroStatRow{display:grid;grid-template-columns:1fr 1.4fr 1fr;gap:4px;margin-top:9px;padding-top:9px;border-top:1px solid rgba(120,160,220,.12)}
+.heroSm .heroStatRow .c{text-align:center}
+.heroSm .heroStatRow .k{font-size:8.5px;letter-spacing:1px;color:var(--muted);text-transform:uppercase}
+.heroSm .heroStatRow .v{font-size:15px;font-weight:800;margin-top:2px;display:flex;align-items:center;justify-content:center;gap:4px}
+.heroSm .heroStatRow .c.rank .v{font-size:11px;color:var(--gold);gap:4px}
+.heroSm .heroStatRow .medal{width:15px;height:15px;border-radius:50%;background:radial-gradient(circle,#e9c878,#9a6b2a);display:inline-grid;place-items:center;font-size:8px;color:#3a2a10}
+.heroSm .heroStatRow .c.xp .v{color:var(--cyanHot)}
+.heroSm .heroXpBar{height:8px;border-radius:99px;background:rgba(255,255,255,.07);overflow:hidden;border:1px solid rgba(120,160,220,.12);margin-top:9px}
+.heroSm .heroXpBar i{display:block;height:100%;width:71%;border-radius:inherit;background:linear-gradient(90deg,#2f7fd0,#6fd0ff);box-shadow:0 0 10px rgba(80,180,255,.5)}
+.heroSm .heroXpTxt{text-align:center;font-size:10.5px;color:var(--muted);margin-top:6px}
+.heroSm .heroBadge{flex:none;width:62px;height:68px;display:grid;place-items:center;text-align:center;
+  -webkit-clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);
+  border:1.5px solid rgba(90,160,250,.5);background:radial-gradient(circle,rgba(20,50,95,.6),rgba(8,16,30,.4));box-shadow:0 0 14px rgba(60,130,230,.25) inset}
+.heroSm .heroBadge b{font-size:23px;font-weight:800;color:#cfe6ff;line-height:1}
+.heroSm .heroBadge span{font-size:9px;color:var(--muted);letter-spacing:1px}
+
+/* section title (Контуры/Аналитика variant) */
+.secTitle{display:flex;align-items:center;gap:8px;margin:6px 2px 3px}
+.secTitle h2{font-size:25px;font-weight:800;font-family:Georgia,serif;color:#eaf1ff}
+.secTitle .i{width:17px;height:17px;border-radius:50%;border:1px solid var(--muted);color:var(--muted);font-size:10px;display:grid;place-items:center}
+.secSub{font-size:11.5px;color:var(--muted);margin:0 2px 12px}
+
+/* section heading (Главная variant) */
+.sec{display:flex;align-items:center;gap:8px;margin:20px 4px 11px}
+.sec .star{color:var(--cyan);font-size:14px}
+.sec h2{font-size:15px;font-weight:800;letter-spacing:1.5px;color:#bcd2f0;text-transform:uppercase}
+.sec .right{margin-left:auto;font-size:11px;color:var(--muted);font-weight:600;display:flex;align-items:center;gap:5px}
+
+/* blockHead (общий заголовок мини-блока — Контуры/Аналитика) */
+.blockHead{display:flex;align-items:center;gap:7px;margin-bottom:11px}
+.blockHead h3{font-size:15px;font-weight:800;letter-spacing:.5px;color:var(--cyanHot);text-transform:uppercase;white-space:nowrap}
+.blockHead .i{flex:none;width:15px;height:15px;border-radius:50%;border:1px solid var(--muted);color:var(--muted);font-size:9px;display:grid;place-items:center}
+.blockHeadCt{display:flex;align-items:center;gap:7px;margin-bottom:3px}
+.blockHeadCt h3{font-size:17px;font-weight:800;font-family:Georgia,serif;color:#eef4ff}
+.blockHeadCt .i{width:15px;height:15px;border-radius:50%;border:1px solid var(--muted);color:var(--muted);font-size:9px;display:grid;place-items:center}
+
+/* ============================================================
+   НАВИГАЦИЯ — стеклянная панель, цветные иконки, скользящий индикатор
+   ============================================================ */
+.nav{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:100%;max-width:440px;z-index:50;
+  padding:9px 10px calc(9px + env(safe-area-inset-bottom))}
+.navGlass{position:relative;display:grid;grid-template-columns:repeat(5,1fr);
+  padding:7px 6px;border-radius:24px;overflow:hidden;
+  background:linear-gradient(180deg,rgba(20,30,54,.80),rgba(6,12,24,.91));
+  border:1px solid rgba(150,180,235,.22);
+  box-shadow:0 10px 34px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.12), inset 0 0 22px rgba(80,140,230,.06);
+  backdrop-filter:blur(26px) saturate(1.5);-webkit-backdrop-filter:blur(26px) saturate(1.5);
+  touch-action:none;user-select:none;-webkit-user-select:none}
+/* скользящая стеклянная плашка-подсветка под активной вкладкой */
+.navHi{position:absolute;top:6px;bottom:6px;left:0;width:60px;border-radius:17px;z-index:0;pointer-events:none;
+  background:radial-gradient(circle at 50% 32%, color-mix(in srgb,var(--navc,#6fd0ff) 30%,transparent), transparent 72%);
+  border:1px solid color-mix(in srgb,var(--navc,#6fd0ff) 34%,transparent);
+  box-shadow:0 0 20px color-mix(in srgb,var(--navc,#6fd0ff) 34%,transparent), inset 0 1px 0 rgba(255,255,255,.14);
+  transition:transform .34s cubic-bezier(.34,1.42,.5,1), width .34s cubic-bezier(.34,1.42,.5,1), background .3s, border-color .3s, box-shadow .3s}
+.navHi.drag{transition:transform .08s linear, background .15s, border-color .15s, box-shadow .15s}
+.navItem{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:3px;
+  color:var(--muted);font-size:9.5px;font-weight:600;cursor:pointer;background:none;border:none;font-family:inherit;
+  padding:6px 0 3px;-webkit-tap-highlight-color:transparent}
+.navIcon{position:relative;width:29px;height:29px;display:grid;place-items:center;pointer-events:none}
+.navIcon .ic{position:absolute;width:100%;height:100%;object-fit:contain;transition:opacity .3s ease, transform .3s ease, filter .3s ease}
+.navIcon .ic-off{opacity:.62}
+.navIcon .ic-on{opacity:0;transform:scale(.82)}
+.navItem.on .navIcon .ic-off{opacity:0}
+.navItem.on .navIcon .ic-on{opacity:1;transform:scale(1)}
+.navItem.on{color:#eef4ff}
+.navLabel{transition:color .3s ease;pointer-events:none}
+
+/* ============================================================
+   ОВЕРЛЕЙ НАСТРОЕК — открывается поверх любого экрана
+   ============================================================ */
+.ovl{position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;
+  max-width:440px;margin:0 auto;
+  background:linear-gradient(180deg,rgba(8,14,28,.86),rgba(4,8,16,.94));
+  backdrop-filter:blur(22px) saturate(1.3);-webkit-backdrop-filter:blur(22px) saturate(1.3);
+  opacity:0;visibility:hidden;transform:translateY(18px) scale(.98);
+  transition:opacity .3s ease, transform .34s cubic-bezier(.34,1.3,.5,1), visibility .3s}
+.ovl.show{opacity:1;visibility:visible;transform:translateY(0) scale(1)}
+.ovlHead{display:flex;align-items:center;justify-content:space-between;padding:18px 18px 14px;
+  border-bottom:1px solid rgba(120,160,220,.14);flex:none}
+.ovlHead h2{font-size:21px;font-weight:800;font-family:Georgia,serif;color:#eef4ff;display:flex;align-items:center;gap:9px}
+.ovlHead h2 .gear{font-size:18px;color:var(--cyanHot)}
+.ovlClose{width:38px;height:38px;border-radius:50%;border:1px solid rgba(150,180,235,.2);background:rgba(255,255,255,.04);
+  color:#dfeaff;font-size:17px;display:grid;place-items:center;cursor:pointer;flex:none;
+  transition:transform .15s, background .2s}
+.ovlClose:active{transform:scale(.92)}
+.ovlClose:hover{background:rgba(255,90,90,.12);border-color:rgba(255,90,90,.4)}
+.ovlBody{flex:1;overflow-y:auto;padding:16px 16px 8px}
+.setGroup{margin-bottom:18px}
+.setGroupTitle{font-size:10.5px;letter-spacing:1.4px;color:var(--muted);text-transform:uppercase;font-weight:700;margin:0 4px 9px}
+.setCard{border-radius:15px;border:1px solid rgba(150,180,235,.16);overflow:hidden;
+  background:linear-gradient(180deg,rgba(18,28,48,.5),rgba(8,14,26,.6));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
+.setRow{display:flex;align-items:center;gap:12px;padding:14px 14px;border-bottom:1px solid rgba(120,160,220,.10)}
+.setRow:last-child{border-bottom:none}
+.setIco{width:34px;height:34px;border-radius:10px;flex:none;display:grid;place-items:center;font-size:16px;
+  background:rgba(255,255,255,.04);border:1px solid rgba(120,160,220,.15);color:var(--cyanHot)}
+.setMid{flex:1;min-width:0}
+.setName{font-size:13.5px;font-weight:700;color:#eaf1ff}
+.setDesc{font-size:10.5px;color:var(--muted);margin-top:2px;line-height:1.35}
+.setRight{flex:none}
+.setInput{width:100%;margin-top:2px;background:rgba(0,0,0,.25);border:1px solid rgba(120,160,220,.2);border-radius:9px;
+  color:#eaf1ff;font-size:13px;font-family:inherit;padding:8px 10px;outline:none}
+.setInput:focus{border-color:rgba(90,180,255,.55);box-shadow:0 0 0 2px rgba(60,140,230,.18)}
+/* стеклянный toggle */
+.tg{position:relative;width:46px;height:27px;border-radius:99px;cursor:pointer;flex:none;
+  background:rgba(255,255,255,.08);border:1px solid rgba(120,160,220,.22);transition:background .25s, border-color .25s}
+.tg:before{content:"";position:absolute;top:2px;left:2px;width:21px;height:21px;border-radius:50%;
+  background:linear-gradient(180deg,#eef4ff,#b9cbe6);box-shadow:0 1px 3px rgba(0,0,0,.4);transition:transform .25s cubic-bezier(.34,1.4,.5,1)}
+.tg.on{background:linear-gradient(90deg,#2f7fd0,#46b6ff);border-color:rgba(90,180,255,.5);box-shadow:0 0 12px rgba(70,150,255,.4)}
+.tg.on:before{transform:translateX(19px)}
+.setBtn{display:block;width:100%;text-align:center;padding:13px;border-radius:12px;font-size:13px;font-weight:700;cursor:pointer;
+  font-family:inherit;border:1px solid rgba(255,90,90,.3);background:rgba(255,90,90,.08);color:#ff9a9a;transition:transform .15s, background .2s}
+.setBtn:active{transform:scale(.98)}
+.setVer{text-align:center;font-size:10.5px;color:var(--muted);padding:6px 0 2px}
+.ovlFoot{flex:none;padding:12px 16px calc(14px + env(safe-area-inset-bottom));border-top:1px solid rgba(120,160,220,.14);
+  background:linear-gradient(180deg,transparent,rgba(6,12,24,.5))}
+.saveBtn{position:relative;display:block;width:100%;text-align:center;padding:15px;border-radius:14px;font-size:15px;font-weight:800;
+  letter-spacing:.5px;cursor:pointer;font-family:inherit;color:#eaf6ff;
+  background:linear-gradient(180deg,rgba(40,110,200,.4),rgba(20,60,130,.3));border:1px solid rgba(90,170,255,.55);
+  box-shadow:0 0 22px rgba(60,140,240,.3),inset 0 0 16px rgba(80,160,255,.18);transition:transform .15s}
+.saveBtn:active{transform:scale(.98)}
+.saveBtn.saved{background:linear-gradient(180deg,rgba(40,180,120,.4),rgba(20,110,70,.3));border-color:rgba(70,224,138,.6);box-shadow:0 0 22px rgba(70,200,140,.35)}
+.savedToast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%) translateY(10px);z-index:120;
+  background:rgba(20,110,70,.92);border:1px solid rgba(70,224,138,.5);color:#eafff4;font-size:12.5px;font-weight:700;
+  padding:10px 18px;border-radius:99px;box-shadow:0 6px 20px rgba(0,0,0,.4);opacity:0;pointer-events:none;
+  transition:opacity .3s, transform .3s}
+.savedToast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* ============================================================
+   ЭКРАН: ГЛАВНАЯ — специфичные стили
+   ============================================================ */
+.heroSlogan{font-size:11.5px;color:#9fb3d2;font-style:italic;margin-top:6px}
+
+/* main mission */
+.mission{padding:14px;display:flex;gap:12px;align-items:center}
+.missionIcon{width:58px;height:58px;flex:none;border-radius:14px;display:grid;place-items:center;font-size:26px;color:var(--discipline);
+  background:radial-gradient(circle,rgba(40,90,160,.4),rgba(10,20,40,.6));border:1px solid rgba(90,150,240,.35);box-shadow:0 0 18px rgba(60,130,230,.25) inset, 0 0 12px rgba(50,110,210,.2)}
+.missionBody{flex:1;min-width:0}
+.missionTitle{font-size:15px;font-weight:800}
+.missionDesc{font-size:11.5px;color:var(--muted);line-height:1.4;margin:3px 0 8px}
+.missionProg{display:flex;align-items:center;gap:8px;font-size:11px;color:var(--muted)}
+.missionProgBar{flex:1;height:7px;border-radius:99px;background:rgba(255,255,255,.07);overflow:hidden}
+.missionProgBar i{display:block;height:100%;width:33%;border-radius:inherit;background:linear-gradient(90deg,#2f7fd0,#6fd0ff);box-shadow:0 0 8px rgba(80,180,255,.5);transition:width .4s}
+.missionReward{flex:none;text-align:center;padding-left:12px;border-left:1px solid rgba(120,160,220,.14)}
+.missionReward .k{font-size:8.5px;letter-spacing:1px;color:var(--muted);text-transform:uppercase}
+.missionReward .v{font-size:21px;font-weight:800;color:var(--cyanHot);display:flex;align-items:center;gap:4px;justify-content:center;margin-top:3px}
+.missionReward .v img{width:16px;height:16px}
+.missionReward small{font-size:9px;color:var(--muted)}
+
+/* 4 mini cards — был ".qCard" в исходнике Главной, переименован в ".hmStat"
+   ВО ИЗБЕЖАНИЕ КОНФЛИКТА с ".qCard" в экране Квестов (там другой смысл: карточка квеста) */
+.quad{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}
+.hmStat{padding:11px 6px;text-align:center;border-radius:12px;border:1px solid var(--panelEdge);background:var(--panel)}
+.hmStat .k{font-size:8px;letter-spacing:.6px;color:var(--muted);text-transform:uppercase;line-height:1.3}
+.hmStat .v{font-size:20px;font-weight:800;margin-top:5px;display:flex;align-items:center;justify-content:center;gap:3px}
+.hmStat .v img{width:16px;height:16px}
+.hmStat .v .tot{font-size:11px;color:var(--muted);font-weight:600}
+.hmStat .sub{font-size:9px;color:var(--muted);margin-top:3px}
+.hmStat.spark .v{color:var(--cyanHot)} .hmStat.streak .v{color:#ffb347} .hmStat.rank .v{color:var(--gold)}
+.hmStat .miniBar{height:4px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden;margin-top:6px}
+.hmStat .miniBar i{display:block;height:100%;background:linear-gradient(90deg,#2f7fd0,#6fd0ff)}
+
+/* 8 contours strip */
+.contourStrip{padding:14px 10px}
+.contourRow8{display:grid;grid-template-columns:repeat(8,1fr);gap:5px}
+.cMini{text-align:center}
+.cBall{position:relative;width:100%;aspect-ratio:1;border-radius:50%;
+  background:radial-gradient(circle at 50% 56%, color-mix(in srgb,var(--c) 32%,transparent), rgba(6,12,24,.92) 62%);
+  border:1.5px solid color-mix(in srgb,var(--c) 75%,transparent);
+  box-shadow:0 0 12px color-mix(in srgb,var(--c) 40%,transparent),inset 0 0 10px color-mix(in srgb,var(--c) 24%,transparent);
+  display:grid;place-items:center;margin-bottom:4px;cursor:pointer}
+.cBall img{width:64%;height:64%;object-fit:contain;-webkit-mask-image:radial-gradient(circle,#000 56%,transparent 78%);mask-image:radial-gradient(circle,#000 56%,transparent 78%);filter:drop-shadow(0 0 4px color-mix(in srgb,var(--c) 70%,transparent)) saturate(1.2)}
+.cBall .lv{position:absolute;right:-3px;bottom:-3px;width:15px;height:15px;border-radius:50%;background:#0a1424;border:1px solid color-mix(in srgb,var(--c) 75%,transparent);color:#dfeaff;font-size:8px;font-weight:800;display:grid;place-items:center}
+.cMini .xp{font-size:8px;color:var(--muted);font-weight:600;white-space:nowrap}
+.cMini .b{height:3px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden;margin-top:3px}
+.cMini .b i{display:block;height:100%;background:var(--c)}
+
+/* recommended steps */
+.step{padding:12px 14px;display:flex;align-items:center;gap:12px;margin-top:8px;cursor:pointer;transition:transform .15s}
+.step:active{transform:scale(.98)}
+.stepIcon{width:38px;height:38px;flex:none;border-radius:11px;display:grid;place-items:center;font-size:18px;background:rgba(255,255,255,.04);border:1px solid color-mix(in srgb,var(--c) 50%,transparent);color:var(--c);box-shadow:0 0 10px color-mix(in srgb,var(--c) 25%,transparent)}
+.stepBody{flex:1;min-width:0}
+.stepTitle{font-size:13.5px;font-weight:700}
+.stepDesc{font-size:10.5px;color:var(--muted);margin-top:2px}
+.stepXp{flex:none;font-size:14px;font-weight:800;color:var(--cyanHot);display:flex;align-items:center;gap:4px}
+.stepXp img{width:15px;height:15px}
+.stepArrow{flex:none;color:var(--muted);font-size:16px;margin-left:4px}
+
+/* daily tasks */
+.daily{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
+.dCard{padding:12px 10px;border-radius:12px;border:1px solid var(--panelEdge);background:var(--panel);cursor:pointer;transition:transform .15s}
+.dCard:active{transform:scale(.97)}
+.dCard.done{opacity:.6}
+.dCheck{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:15px;margin-bottom:8px;border:1.5px solid color-mix(in srgb,var(--c) 55%,transparent);color:var(--c);box-shadow:0 0 10px color-mix(in srgb,var(--c) 25%,transparent)}
+.dTitle{font-size:12.5px;font-weight:700}
+.dDesc{font-size:9.5px;color:var(--muted);margin:2px 0 6px;line-height:1.3}
+.dProg{font-size:11px;color:#9fb3d2;font-weight:700}
+.dXp{font-size:12px;font-weight:800;color:var(--cyanHot);margin-top:6px;display:flex;align-items:center;gap:3px}
+.dXp img{width:13px;height:13px}
+
+/* start button */
+.startBtn{margin-top:18px;padding:16px;text-align:center;font-size:16px;font-weight:800;letter-spacing:1px;color:#eaf6ff;border-radius:14px;position:relative;cursor:pointer;
+  background:linear-gradient(180deg,rgba(40,110,200,.35),rgba(20,60,130,.25));border:1px solid rgba(90,170,255,.5);
+  box-shadow:0 0 24px rgba(60,140,240,.3),inset 0 0 18px rgba(80,160,255,.18);text-shadow:0 0 10px rgba(120,200,255,.5);transition:transform .15s}
+.startBtn:active{transform:scale(.97)}
+.startBtn:before{content:"";position:absolute;top:-1px;left:30px;right:30px;height:1px;background:linear-gradient(90deg,transparent,rgba(150,210,255,.8),transparent)}
+
+/* ============================================================
+   ПЕРЕКЛЮЧАТЕЛЬ ЭКРАНОВ — каждый экран это .screen, видим только .screen.active
+   ============================================================ */
+.screen{display:none}
+.screen.active{display:block}
+
+/* тумблеры из настроек, реально влияющие на интерфейс */
+body.no-stars:before{display:none}
+body.no-fx .coreImg{animation:none!important}
+body.no-fx *{transition-duration:.01ms!important;animation-duration:.01ms!important}
+/* ============================================================
+   ЭКРАН: КВЕСТЫ — специфичные стили
+   ============================================================ */
+.qHead{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:8px;padding:4px 2px 16px}
+.qLeft{display:flex;align-items:center;gap:10px;min-width:0}
+.qAvatar{position:relative;width:50px;height:56px;flex:none}
+.qAvatar .ring{position:absolute;inset:0;border-radius:48%;border:1px solid rgba(120,170,240,.4);box-shadow:0 0 16px rgba(60,120,220,.25) inset}
+.qAvatar .pic{position:absolute;inset:4px;border-radius:46%;background-image:url('assets/avatar.jpg');background-size:cover;background-position:center top;-webkit-mask-image:radial-gradient(120% 100% at 50% 35%,#000 62%,transparent 92%);mask-image:radial-gradient(120% 100% at 50% 35%,#000 62%,transparent 92%)}
+.qInfo{min-width:0}
+.qName{font-size:14.5px;font-weight:800;display:flex;align-items:center;gap:6px;white-space:nowrap}
+.qName .pen{font-size:10px;color:var(--muted)}
+.qLvl{font-size:10.5px;color:var(--muted);margin-top:1px;white-space:nowrap}
+.qLvl b{color:var(--ink);font-weight:700}
+.qXpBar{height:5px;width:118px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden;margin-top:5px}
+.qXpBar i{display:block;height:100%;width:71%;border-radius:inherit;background:linear-gradient(90deg,#2f7fd0,#6fd0ff);box-shadow:0 0 8px rgba(80,180,255,.6)}
+.qXpTxt{font-size:9px;color:var(--muted);margin-top:3px;white-space:nowrap}
+.qTitle{text-align:center;line-height:1;padding-bottom:2px}
+.qTitle h1{font-size:18px;font-weight:800;letter-spacing:.3px;color:#f3e9d4;font-family:Georgia,"Times New Roman",serif;text-shadow:0 0 16px rgba(199,154,78,.25);white-space:nowrap}
+.qTitle span{font-size:8px;letter-spacing:2px;color:var(--muted);text-transform:lowercase;white-space:nowrap}
+.qRight{flex:none;display:flex;align-items:center;gap:9px;justify-self:end}
+.qSparks{display:flex;align-items:center;gap:5px;font-size:14px;font-weight:800;color:#cfe6ff;white-space:nowrap}
+.qSparks img{width:14px;height:14px;object-fit:contain}
+.qSparks small{font-size:7.5px;color:var(--muted);font-weight:600;display:block;text-align:left;letter-spacing:.4px}
+.qBell{position:relative;width:32px;height:32px;border-radius:50%;border:1px solid var(--panelEdge);display:grid;place-items:center;font-size:13px;color:var(--ink);background:rgba(255,255,255,.03);flex:none;cursor:pointer}
+.qBell .dot{position:absolute;top:5px;right:6px;width:6px;height:6px;border-radius:50%;background:var(--cyanHot);box-shadow:0 0 6px var(--cyanHot)}
+
+/* tabs */
+.tabs{display:grid;grid-template-columns:1fr 1fr 1fr;gap:9px;margin-bottom:14px}
+.tab{text-align:center;padding:11px 4px;border-radius:11px;font-size:11.5px;font-weight:700;letter-spacing:.6px;border:1px solid var(--panelEdge);background:rgba(255,255,255,.02);color:var(--muted);cursor:pointer}
+.tab.on{color:var(--cyanHot);border-color:rgba(90,180,255,.45);background:linear-gradient(180deg,rgba(60,140,230,.14),rgba(20,50,90,.1));box-shadow:0 0 14px rgba(60,140,230,.18) inset}
+.tab.locked{display:flex;align-items:center;justify-content:center;gap:5px;color:#5e7396;cursor:not-allowed}
+.tab.locked .lock{font-size:10px}
+
+/* featured quest */
+.feat{position:relative;border-radius:16px;padding:16px;margin-bottom:16px;overflow:hidden;
+  border:1px solid color-mix(in srgb, var(--body) 38%, var(--panelEdge));
+  background:linear-gradient(165deg, color-mix(in srgb,var(--body) 10%,rgba(8,16,28,.92)), rgba(5,10,18,.96));
+  box-shadow:0 0 26px color-mix(in srgb,var(--body) 12%,transparent) inset}
+.feat:before{content:"";position:absolute;top:-1px;left:20px;right:20px;height:1px;background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--body) 70%,transparent),transparent)}
+.featTop{display:flex;align-items:center;justify-content:space-between;margin-bottom:4px}
+.featBadge{font-size:9.5px;font-weight:800;letter-spacing:1px;color:var(--body);border:1px solid color-mix(in srgb,var(--body) 55%,transparent);border-radius:99px;padding:4px 10px;background:color-mix(in srgb,var(--body) 12%,transparent)}
+.featTimer{font-size:11px;color:var(--muted);display:flex;align-items:center;gap:4px}
+.featBody{display:flex;gap:14px;align-items:center;margin:10px 0 12px}
+.featOrb{position:relative;width:96px;height:96px;flex:none;border-radius:50%;display:grid;place-items:center;
+  background:radial-gradient(circle at 50% 42%, color-mix(in srgb,var(--body) 24%,transparent), rgba(6,14,24,.9) 70%);
+  border:2px solid color-mix(in srgb,var(--body) 65%,transparent);box-shadow:0 0 22px color-mix(in srgb,var(--body) 35%,transparent)}
+.featOrb img{width:78%;height:78%;object-fit:contain;filter:drop-shadow(0 0 10px color-mix(in srgb,var(--body) 75%,transparent))}
+.featText{flex:1;min-width:0}
+.featName{font-size:19px;font-weight:800;font-family:Georgia,serif;color:#eef4ff;margin-bottom:5px}
+.featDesc{font-size:11.5px;color:var(--muted);line-height:1.45}
+.featMetaRow{display:flex;justify-content:space-between;align-items:flex-start;padding-top:11px;border-top:1px solid rgba(120,160,220,.12);margin-bottom:11px}
+.featMeta .k{font-size:9px;letter-spacing:1px;color:var(--muted);text-transform:uppercase;margin-bottom:4px}
+.featMeta .v{font-size:12.5px;font-weight:700;display:flex;align-items:center;gap:5px}
+.featMeta .v .medal{width:15px;height:15px;border-radius:50%;background:radial-gradient(circle,#e9c878,#9a6b2a);display:inline-grid;place-items:center;font-size:8px;color:#3a2a10}
+.featMeta.right{text-align:right}
+.featMeta.right .v{justify-content:flex-end;color:var(--cyanHot)}
+.featMeta.right .v img{width:14px;height:14px;object-fit:contain}
+.featProg{display:flex;align-items:center;gap:9px}
+.featProg .lbl{font-size:9px;letter-spacing:1px;color:var(--muted);text-transform:uppercase;flex:none}
+.featProgBar{flex:1;height:7px;border-radius:99px;background:rgba(255,255,255,.07);overflow:hidden}
+.featProgBar i{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#27c98a,#46e08a);box-shadow:0 0 8px rgba(70,224,138,.5);transition:width .4s}
+.featProg .num{font-size:11.5px;font-weight:700;color:#dfeaff;flex:none}
+
+/* quest cards grid 2x4 — qCard здесь означает "карточка квеста по контуру" (нет конфликта,
+   т.к. Главная использует переименованный .hmStat для своих 4 мини-карточек) */
+.qCards{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-bottom:14px}
+.qCard{position:relative;border-radius:14px;padding:12px;
+  border:1px solid color-mix(in srgb,var(--c) 28%,var(--panelEdge));
+  background:linear-gradient(180deg, color-mix(in srgb,var(--c) 6%,rgba(10,18,34,.85)), rgba(6,12,22,.92))}
+.qCard:before{content:"";position:absolute;top:-1px;left:16px;right:16px;height:1px;background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--c) 55%,transparent),transparent)}
+.qCard.done{opacity:.55}
+.qCardTop{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:8px}
+.qOrb{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;flex:none;
+  background:radial-gradient(circle at 50% 45%, color-mix(in srgb,var(--c) 26%,transparent), rgba(6,12,24,.9) 68%);
+  border:1.5px solid color-mix(in srgb,var(--c) 70%,transparent);box-shadow:0 0 12px color-mix(in srgb,var(--c) 35%,transparent)}
+.qOrb img{width:62%;height:62%;object-fit:contain;-webkit-mask-image:radial-gradient(circle,#000 56%,transparent 75%);mask-image:radial-gradient(circle,#000 56%,transparent 75%);filter:drop-shadow(0 0 5px color-mix(in srgb,var(--c) 80%,transparent))}
+.qTime{font-size:9.5px;color:var(--muted);display:flex;align-items:center;gap:3px;white-space:nowrap}
+.qCardName{font-size:14.5px;font-weight:700;font-family:Georgia,serif;color:#eef4ff;margin-bottom:2px}
+.qCardGrade{font-size:10.5px;color:var(--muted);margin-bottom:9px;display:flex;align-items:center;gap:4px}
+.qCardGrade b{color:var(--c);font-weight:800}
+.qCardFoot{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.qReward{font-size:11px;color:var(--cyanHot);font-weight:700;display:flex;align-items:center;gap:4px;white-space:nowrap}
+.qReward .xp{color:#dfeaff}
+.qReward img{width:12px;height:12px;object-fit:contain}
+.qStart{flex:none;font-size:10.5px;font-weight:700;color:var(--c);border:1px solid color-mix(in srgb,var(--c) 60%,transparent);border-radius:9px;padding:6px 11px;background:color-mix(in srgb,var(--c) 10%,transparent);cursor:pointer;white-space:nowrap}
+.qStart.done{color:var(--body);border-color:color-mix(in srgb,var(--body) 60%,transparent);background:color-mix(in srgb,var(--body) 10%,transparent)}
+
+/* bottom row */
+.bottomRow{display:grid;grid-template-columns:1fr 1.15fr;gap:11px;margin-bottom:14px}
+.createQuest{border:1px dashed var(--panelEdge);border-radius:14px;padding:14px 12px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:7px;justify-content:center;cursor:pointer}
+.createQuest .plus{width:34px;height:34px;border-radius:50%;border:1px solid var(--panelEdge);display:grid;place-items:center;font-size:17px;color:var(--cyanHot)}
+.createQuest .ct{font-size:12.5px;font-weight:700;color:#dfeaff}
+.createQuest .cd{font-size:9.5px;color:var(--muted);line-height:1.35}
+.streakBox{position:relative;border:1px solid var(--panelEdge);border-radius:14px;padding:13px;background:var(--panel);overflow:hidden}
+.streakHead{font-size:9px;letter-spacing:1px;color:var(--muted);text-transform:uppercase;display:flex;align-items:center;gap:5px;margin-bottom:8px}
+.streakVals{display:flex;align-items:center;justify-content:space-between;margin-bottom:9px}
+.streakVals .sv{text-align:center}
+.streakVals .sv b{font-size:23px;font-weight:800;display:block}
+.streakVals .sv.days b{color:#ffb347}
+.streakVals .sv.mult b{color:var(--cyanHot)}
+.streakVals .sv span{font-size:8.5px;color:var(--muted)}
+.streakDiamonds{display:flex;gap:5px;justify-content:center}
+.streakDiamonds i{width:10px;height:10px;background:linear-gradient(145deg,#7fd6ff,#2f7fd0);clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);box-shadow:0 0 6px rgba(80,180,255,.6)}
+
+.tip{display:flex;align-items:center;gap:7px;justify-content:center;font-size:11px;color:var(--cyanHot);font-weight:600;padding:10px 0 2px;text-align:center}
+/* ============================================================
+   ЭКРАН: КОНТУРЫ — специфичные стили
+   ============================================================ */
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-bottom:16px}
+.card{position:relative;border-radius:14px;padding:11px 11px 12px;text-align:center;overflow:hidden;cursor:pointer;
+  border:1px solid color-mix(in srgb,var(--c) 30%,var(--panelEdge));
+  background:linear-gradient(180deg, color-mix(in srgb,var(--c) 7%,rgba(10,18,34,.85)), rgba(6,12,22,.92));
+  box-shadow:inset 0 0 22px color-mix(in srgb,var(--c) 8%,transparent)}
+.card:before{content:"";position:absolute;top:-1px;left:18px;right:18px;height:1px;background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--c) 60%,transparent),transparent)}
+.cardName{font-size:15px;font-weight:700;font-family:Georgia,serif;color:#eef4ff;margin-bottom:7px}
+.cardOrb{position:relative;width:62px;height:62px;margin:0 auto 8px;border-radius:50%;display:grid;place-items:center;
+  background:radial-gradient(circle at 50% 45%, color-mix(in srgb,var(--c) 26%,transparent), rgba(6,12,24,.9) 68%);
+  border:2px solid color-mix(in srgb,var(--c) 75%,transparent);
+  box-shadow:0 0 16px color-mix(in srgb,var(--c) 38%,transparent), inset 0 0 14px color-mix(in srgb,var(--c) 20%,transparent)}
+.cardOrb:before{content:"";position:absolute;top:9%;left:20%;width:36%;height:24%;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.4),transparent 70%);filter:blur(1px)}
+.cardOrb img{width:66%;height:66%;object-fit:contain;-webkit-mask-image:radial-gradient(circle,#000 56%,transparent 75%);mask-image:radial-gradient(circle,#000 56%,transparent 75%);filter:drop-shadow(0 0 6px color-mix(in srgb,var(--c) 80%,transparent)) saturate(1.2) brightness(1.05)}
+.cardLv{position:absolute;right:-3px;bottom:-3px;width:22px;height:22px;border-radius:50%;background:#0a1424;border:2px solid color-mix(in srgb,var(--c) 80%,transparent);color:#eaf3ff;font-size:10px;font-weight:800;display:grid;place-items:center;box-shadow:0 0 8px color-mix(in srgb,var(--c) 45%,transparent)}
+.cardMeta .lvl{font-size:10.5px;color:var(--muted)}
+.cardMeta .lvl b{color:#dfeaff;font-weight:800}
+.cardState{font-size:10.5px;font-weight:800;letter-spacing:.8px;color:var(--c);margin:3px 0 7px;text-transform:uppercase}
+.cardBar{height:5px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden;margin-bottom:5px}
+.cardBar i{display:block;height:100%;border-radius:inherit;background:var(--c);box-shadow:0 0 8px color-mix(in srgb,var(--c) 50%,transparent);transition:width .4s}
+.cardXp{font-size:10px;color:var(--muted)}
+
+/* two-column bottom blocks */
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-bottom:14px}
+@media(max-width:380px){.duo{grid-template-columns:1fr}}
+
+.blockSub{font-size:10.5px;color:var(--muted);margin-bottom:12px}
+.blockSub b{color:var(--gold)}
+.rankItem{margin-bottom:11px}
+.rankTop{display:flex;align-items:center;gap:7px;font-size:12px;font-weight:600;margin-bottom:4px}
+.rankTop .ic{width:22px;height:22px;border-radius:7px;display:grid;place-items:center;font-size:12px;flex:none;background:rgba(255,255,255,.05);border:1px solid rgba(120,160,220,.15)}
+.rankTop .nm{flex:1;color:#cdddf2}
+.rankTop .val{font-weight:800;color:#dfeaff;font-size:12px}
+.rankTop .val .tot{color:var(--muted);font-weight:600}
+.rankBar{height:6px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden;margin-left:29px}
+.rankBar i{display:block;height:100%;border-radius:inherit}
+.rankHint{font-size:9.5px;color:var(--muted);margin:4px 0 0 29px}
+.rankAll{display:flex;align-items:center;gap:6px;justify-content:center;font-size:11.5px;color:var(--cyanHot);font-weight:600;margin-top:14px;padding-top:12px;border-top:1px solid rgba(120,160,220,.12);cursor:pointer}
+
+/* dominant + radar */
+.domCard{display:flex;gap:11px;align-items:center;padding:11px;border-radius:12px;border:1px solid color-mix(in srgb,var(--discipline) 35%,transparent);background:linear-gradient(180deg,color-mix(in srgb,var(--discipline) 9%,rgba(10,18,34,.7)),rgba(6,12,22,.9));margin-bottom:16px}
+.domOrb{width:50px;height:50px;flex:none;border-radius:50%;display:grid;place-items:center;
+  background:radial-gradient(circle at 50% 45%,color-mix(in srgb,var(--discipline) 30%,transparent),rgba(6,12,24,.9) 70%);
+  border:2px solid color-mix(in srgb,var(--discipline) 75%,transparent);box-shadow:0 0 14px color-mix(in srgb,var(--discipline) 40%,transparent)}
+.domOrb img{width:64%;height:64%;object-fit:contain;-webkit-mask-image:radial-gradient(circle,#000 56%,transparent 76%);mask-image:radial-gradient(circle,#000 56%,transparent 76%);filter:drop-shadow(0 0 5px color-mix(in srgb,var(--discipline) 80%,transparent))}
+.domInfo .dn{font-size:16px;font-weight:800;color:var(--discipline)}
+.domInfo .dl{font-size:11px;color:#bcd0ee;margin:2px 0}
+.domInfo .dd{font-size:10px;color:var(--muted)}
+
+.radarWrap{text-align:center}
+.radarWrap .rsvg{width:100%;margin:4px auto 0;display:block}
+.ct-radarWrap .rsvg{max-width:240px}
+.an-radarWrap .rsvg{max-width:370px}
+/* ============================================================
+   ЭКРАН: АНАЛИТИКА — специфичные стили
+   miniStats переименован в anMiniStats (другая структура: 2 ряда по 4 + дельты,
+   не путать с .pfMiniStats Профиля — 1 ряд по 4, без дельт)
+   ============================================================ */
+.anMiniStats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:16px}
+.anMiniStat{padding:11px 6px;text-align:center;border-radius:12px;border:1px solid var(--panelEdge);background:var(--panel)}
+.anMiniStat .ic{font-size:15px;color:var(--cyan);margin-bottom:5px}
+.anMiniStat .k{font-size:8.3px;letter-spacing:.5px;color:var(--muted);text-transform:uppercase;line-height:1.25;margin-bottom:4px;min-height:21px;display:flex;align-items:center;justify-content:center}
+.anMiniStat .v{font-size:18px;font-weight:800}
+.anMiniStat .v.txt{font-size:13px;color:var(--gold)}
+.anMiniStat .delta{font-size:9.5px;font-weight:700;margin-top:3px;display:flex;align-items:center;justify-content:center;gap:2px}
+.anMiniStat .delta.up{color:var(--body)}
+.anMiniStat .delta.flat{color:var(--muted)}
+
+.an-coreMini{position:relative;width:62px;height:62px;margin:0 auto 4px;display:grid;place-items:center}
+.an-coreMini .halo{position:absolute;inset:-22%;border-radius:50%;background:radial-gradient(circle,rgba(70,150,255,.32),transparent 65%);filter:blur(3px)}
+.an-coreMini img{position:relative;width:78%;height:78%;object-fit:contain;filter:drop-shadow(0 0 10px rgba(80,170,255,.6))}
+.heroResonBadge{flex:none;width:74px;text-align:center}
+.heroResonBadge .rt{font-size:9px;letter-spacing:1.2px;color:var(--cyanHot);font-weight:800}
+.heroResonBadge .rv{font-size:9.5px;color:var(--muted);margin-top:1px}
+.heroEyebrow{font-size:21px;font-weight:800;font-family:Georgia,serif;color:#eaf1ff;margin-bottom:1px}
+.heroDesc{font-size:10.5px;color:var(--muted);line-height:1.4;margin-bottom:7px}
+.heroSm .gold{color:var(--gold);font-weight:700}
+
+/* chart block */
+.chartHead{display:flex;align-items:center;justify-content:space-between;margin-bottom:2px}
+.chartTitle{display:flex;align-items:center;gap:7px;font-size:13px;font-weight:800;letter-spacing:.6px;color:var(--cyanHot);text-transform:uppercase}
+.chartDrop{font-size:11px;color:var(--ink);border:1px solid var(--panelEdge);border-radius:8px;padding:5px 10px;display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.03);cursor:pointer}
+.chartDrop .car{font-size:8px;color:var(--muted)}
+.chartBox{margin-top:10px}
+.chartBox svg{width:100%;display:block;overflow:visible}
+
+.block{margin-bottom:14px}
+
+/* sequence */
+.seqRow{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;text-align:center;margin-bottom:6px}
+.seqRow .d{font-size:10px;color:var(--muted);margin-bottom:7px}
+.seqCheck{width:30px;height:30px;margin:0 auto;border-radius:9px;display:grid;place-items:center;font-size:13px;font-weight:800;color:#0c2616;
+  background:linear-gradient(155deg,#46e08a,#1f9e63);box-shadow:0 0 10px rgba(70,224,138,.45);transform:rotate(45deg);}
+.seqCheck span{transform:rotate(-45deg)}
+.seqFoot{display:flex;align-items:center;justify-content:space-between;margin-top:12px;padding-top:11px;border-top:1px solid rgba(120,160,220,.12)}
+.seqStreak{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:800;color:#ffb347}
+.seqBest{font-size:11px;color:var(--body);font-weight:700}
+
+/* trends */
+.trendItem{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid rgba(120,160,220,.10)}
+.trendItem:last-of-type{border-bottom:none}
+.trendIc{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:14px}
+.trendIc.up{background:rgba(70,224,138,.14);color:var(--body);border:1px solid rgba(70,224,138,.35)}
+.trendIc.down{background:rgba(255,90,90,.12);color:#ff7a7a;border:1px solid rgba(255,90,90,.32)}
+.trendMid{flex:1;min-width:0}
+.trendMid .tl{font-size:10px;color:var(--muted)}
+.trendMid .tn{font-size:13px;font-weight:800;color:#eaf1ff;margin-top:1px}
+.trendVal{flex:none;text-align:right}
+.trendVal b{font-size:14px;font-weight:800}
+.trendVal b.up{color:var(--body)}
+.trendVal b.down{color:#ff7a7a}
+.trendVal span{display:block;font-size:9px;color:var(--muted);margin-top:1px}
+.trendNote{display:flex;align-items:center;gap:6px;margin-top:11px;padding-top:11px;border-top:1px solid rgba(120,160,220,.12);font-size:11.5px;color:var(--cyanHot);font-weight:600}
+/* ============================================================
+   ЭКРАН: ПРОФИЛЬ — специфичные стили
+   ============================================================ */
+/* orbit */
+.orbitWrap{position:relative;width:100%;aspect-ratio:1/1.06;margin:14px 0 12px}
+.orbitBgLines{position:absolute;inset:0;border-radius:50%;
+  background:
+   radial-gradient(circle, transparent 38%, rgba(70,120,200,.05) 38.5%, transparent 39.5%),
+   radial-gradient(circle, transparent 30%, rgba(70,120,200,.05) 30.5%, transparent 31.5%);
+}
+.orbitRing{position:absolute;border-radius:50%;border:1px dashed rgba(110,150,220,.14);left:50%;top:50%;transform:translate(-50%,-50%)}
+.orbitRing.o1{width:96%;height:96%}
+.orbitRing.o2{width:70%;height:70%;border-style:solid;border-color:rgba(110,150,220,.10)}
+.orbitRing.oConnect{width:82%;height:82%;border-style:dashed;border-color:rgba(120,165,235,.22)}
+.orbitMark{position:absolute;left:50%;top:50%;color:rgba(150,190,255,.5);font-size:13px;transform:translate(-50%,-50%)}
+
+.coreCenter{position:absolute;left:50%;top:50%;width:44%;height:44%;transform:translate(-50%,-50%);display:grid;place-items:center}
+.coreHalo{position:absolute;inset:-26%;border-radius:50%;background:radial-gradient(circle,rgba(70,150,255,.26),transparent 60%);filter:blur(4px)}
+.coreGlyph{position:absolute;inset:-8%;border-radius:50%;border:1px solid rgba(95,155,255,.28);
+  background:radial-gradient(circle,rgba(28,56,110,.55),rgba(12,26,55,.2) 55%,transparent 72%)}
+.coreGlyph:before{content:"";position:absolute;inset:14%;border-radius:50%;border:1px dashed rgba(120,170,255,.30)}
+.coreGlyph:after{content:"";position:absolute;inset:28%;border-radius:50%;border:1px solid rgba(120,170,255,.20)}
+.coreStar{position:absolute;inset:2%;opacity:.55;pointer-events:none}
+.coreStar:before,.coreStar:after{content:"";position:absolute;inset:8%;
+  border:1.5px solid rgba(120,175,255,.45);
+  -webkit-clip-path:polygon(50% 0,0 100%,100% 100%);clip-path:polygon(50% 0,0 100%,100% 100%);
+  filter:drop-shadow(0 0 4px rgba(90,160,255,.4))}
+.coreStar:after{transform:rotate(180deg)}
+.coreWing{position:absolute;top:50%;width:30%;height:2px;transform:translateY(-50%);background:linear-gradient(90deg,transparent,rgba(120,180,255,.5),transparent)}
+.coreWing.l{left:-32%}.coreWing.r{right:-32%}
+.coreImg{position:relative;width:72%;height:72%;background-image:url('assets/core/rank_E.png');background-size:contain;background-repeat:no-repeat;background-position:center;
+  filter:drop-shadow(0 0 22px rgba(90,175,255,.7));animation:breathe 3.8s ease-in-out infinite;z-index:2}
+@keyframes breathe{0%,100%{transform:scale(1);filter:drop-shadow(0 0 15px rgba(80,170,255,.55))}50%{transform:scale(1.06);filter:drop-shadow(0 0 30px rgba(100,190,255,.8))}}
+.coreLabel{position:absolute;bottom:2%;left:50%;transform:translateX(-50%);text-align:center;white-space:nowrap;z-index:2}
+.coreLabel b{display:block;font-size:11px;letter-spacing:1.5px;color:#9fc4ff;text-shadow:0 0 8px rgba(80,160,255,.4)}
+.coreLabel span{font-size:9.5px;color:#6f9fd8}
+
+/* sphere */
+.sphere{position:absolute;width:20%;transform:translate(-50%,-50%);text-align:center;cursor:pointer}
+.sphereBall{position:relative;width:100%;aspect-ratio:1;border-radius:50%;margin:0 auto;
+  background:
+    radial-gradient(circle at 50% 58%, color-mix(in srgb,var(--c) 34%,transparent) 0%, rgba(6,12,24,.94) 58%),
+    radial-gradient(circle at 50% 50%, rgba(10,16,32,.5), rgba(4,8,18,.92));
+  border:2px solid color-mix(in srgb,var(--c) 80%,transparent);
+  box-shadow:
+    0 0 30px color-mix(in srgb,var(--c) 50%,transparent),
+    0 0 10px color-mix(in srgb,var(--c) 70%,transparent),
+    inset 0 0 26px color-mix(in srgb,var(--c) 30%,transparent),
+    inset 0 2px 12px rgba(255,255,255,.12);
+  overflow:visible}
+.sphereBall:before{content:"";position:absolute;top:6%;left:24%;width:44%;height:26%;border-radius:50%;
+  background:linear-gradient(180deg,rgba(255,255,255,.26),transparent);filter:blur(1.5px);pointer-events:none}
+.sphereName{position:absolute;top:16%;left:50%;transform:translateX(-50%);font-size:9.5px;font-weight:700;color:#e2ecfa;white-space:nowrap;
+  text-shadow:0 1px 4px #000,0 0 8px color-mix(in srgb,var(--c) 55%,transparent);z-index:3;letter-spacing:.2px}
+.sphereBall img{width:58%;height:58%;object-fit:contain;position:absolute;top:40%;left:50%;transform:translate(-50%,-50%);z-index:1;
+  -webkit-mask-image:radial-gradient(circle,#000 56%,transparent 76%);mask-image:radial-gradient(circle,#000 56%,transparent 76%);
+  filter:drop-shadow(0 0 7px color-mix(in srgb,var(--c) 80%,transparent)) saturate(1.25) brightness(1.1)}
+.sphereLv{position:absolute;right:-6%;bottom:-2%;width:25px;height:25px;background:linear-gradient(180deg,#0e1c32,#081320);
+  border:1.5px solid color-mix(in srgb,var(--c) 85%,transparent);color:#eaf3ff;font-size:12px;font-weight:800;display:grid;place-items:center;z-index:4;
+  box-shadow:0 0 10px color-mix(in srgb,var(--c) 50%,transparent);
+  -webkit-clip-path:polygon(50% 0,93% 25%,93% 75%,50% 100%,7% 75%,7% 25%);clip-path:polygon(50% 0,93% 25%,93% 75%,50% 100%,7% 75%,7% 25%)}
+.sphereXp{position:absolute;bottom:-26%;left:50%;transform:translateX(-50%);font-size:10px;color:#9fb3d2;font-weight:600;white-space:nowrap;letter-spacing:.3px}
+
+/* resonance block */
+.reson{padding:14px;margin-top:8px;display:flex;align-items:center;gap:14px}
+.resonDial{width:78px;height:78px;flex:none;border-radius:50%;display:grid;place-items:center;text-align:center;position:relative;
+  background:radial-gradient(circle,rgba(20,44,80,.6),rgba(8,16,30,.4));border:1px solid rgba(90,150,240,.3);box-shadow:0 0 18px rgba(50,110,210,.2) inset}
+.resonDial:before{content:"";position:absolute;inset:4px;border-radius:50%;
+  background:repeating-conic-gradient(from 0deg, rgba(120,180,255,.0) 0deg 9deg, rgba(120,180,255,.35) 9deg 10deg);
+  -webkit-mask:radial-gradient(circle, transparent 60%, #000 61%, #000 70%, transparent 71%);mask:radial-gradient(circle, transparent 60%, #000 61%, #000 70%, transparent 71%)}
+.resonDial:after{content:"";position:absolute;inset:11px;border-radius:50%;border:1px solid rgba(120,180,255,.22)}
+.resonDial b{font-size:27px;font-weight:800;line-height:1;color:#cfe6ff;position:relative;z-index:1;text-shadow:0 0 10px rgba(90,170,255,.5)}
+.resonDial span{font-size:7.5px;letter-spacing:1.5px;color:var(--muted);margin-top:2px;position:relative;z-index:1}
+.resonMid{flex:1;min-width:0}
+.resonMid .rh{display:flex;align-items:center;gap:6px;font-size:12px;letter-spacing:1.5px;color:#8fb4e6;font-weight:700;text-transform:uppercase}
+.resonMid .rh .i{width:14px;height:14px;border-radius:50%;border:1px solid var(--muted);color:var(--muted);font-size:9px;display:inline-grid;place-items:center}
+.resonSpark{display:flex;align-items:center;gap:5px;margin:6px 0 7px;flex-wrap:nowrap}
+.resonSpark .sparkLbl{font-size:11px;color:#bcd0ee;font-weight:600;line-height:1.15}
+.resonSpark img{width:17px;height:17px;object-fit:contain;margin-left:auto}
+.resonSpark b{font-size:20px;font-weight:800;color:#cfe6ff}
+.resonSpark .tot{font-size:11px;color:var(--muted);white-space:nowrap}
+.resonBar{height:8px;border-radius:99px;background:rgba(255,255,255,.07);overflow:hidden}
+.resonBar i{display:block;height:100%;width:67%;border-radius:inherit;background:linear-gradient(90deg,#2f7fd0,#6fd0ff);box-shadow:0 0 10px rgba(80,180,255,.5)}
+.resonNext{font-size:10.5px;color:var(--muted);margin-top:6px}
+.resonNext b{color:var(--cyanHot)}
+.resonStreak{flex:none;text-align:center;padding-left:12px;border-left:1px solid rgba(120,160,220,.14)}
+.resonStreak .k{font-size:9px;letter-spacing:1.2px;color:var(--muted)}
+.resonStreak .v{font-size:27px;font-weight:800;color:#ffb347;display:flex;align-items:center;gap:4px;justify-content:center;margin-top:2px}
+.resonStreak small{font-size:9.5px;color:var(--muted);display:block}
+.heatRow{display:flex;align-items:center;justify-content:space-between;border-top:1px solid rgba(120,160,220,.12);margin-top:12px;padding-top:11px;font-size:11.5px}
+.heatRow .l{color:#ffb347;font-weight:600}.heatRow .l b{color:#ffd27a}
+.heatRow .r{color:var(--muted)}.heatRow .r b{color:#cfe6ff}
+
+/* pf mini stats — переименован из .miniStats во избежание конфликта с .anMiniStats Аналитики
+   (другая структура: 1 ряд по 4, без дельт) */
+.pfMiniStats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}
+.pfMiniStat{padding:11px 6px;text-align:center;border-radius:12px;border:1px solid var(--panelEdge);background:var(--panel)}
+.pfMiniStat .ic{font-size:15px;color:var(--cyan);margin-bottom:5px}
+.pfMiniStat .v{font-size:19px;font-weight:800}
+.pfMiniStat .v.txt{font-size:13px;color:var(--discipline);margin-top:3px}
+.pfMiniStat .k{font-size:8.5px;letter-spacing:.6px;color:var(--muted);text-transform:uppercase;margin-top:3px;line-height:1.3}
+</style></head>
+<body>
+
+<!-- ============================================================
+     NAV (общий, фиксированный, видим всегда — переключает .screen
+     ============================================================ -->
+<nav class="nav" id="mainNav">
+  <div class="navGlass" id="navGlass">
+    <div class="navHi" id="navHi"></div>
+    <button class="navItem" data-target="home" data-color="#3aa6ff">
+      <div class="navIcon"><img class="ic ic-off" src="assets/nav/home_off.png" alt=""><img class="ic ic-on" src="assets/nav/home_on.png" alt=""></div>
+      <span class="navLabel">Главная</span>
+    </button>
+    <button class="navItem" data-target="quests" data-color="#3ad05a">
+      <div class="navIcon"><img class="ic ic-off" src="assets/nav/quests_off.png" alt=""><img class="ic ic-on" src="assets/nav/quests_on.png" alt=""></div>
+      <span class="navLabel">Квесты</span>
+    </button>
+    <button class="navItem" data-target="contours" data-color="#a64dff">
+      <div class="navIcon"><img class="ic ic-off" src="assets/nav/contours_off.png" alt=""><img class="ic ic-on" src="assets/nav/contours_on.png" alt=""></div>
+      <span class="navLabel">Контуры</span>
+    </button>
+    <button class="navItem" data-target="analytics" data-color="#33c4ff">
+      <div class="navIcon"><img class="ic ic-off" src="assets/nav/analytics_off.png" alt=""><img class="ic ic-on" src="assets/nav/analytics_on.png" alt=""></div>
+      <span class="navLabel">Аналитика</span>
+    </button>
+    <button class="navItem" data-target="profile" data-color="#ff9a2e">
+      <div class="navIcon"><img class="ic ic-off" src="assets/nav/profile_off.png" alt=""><img class="ic ic-on" src="assets/nav/profile_on.png" alt=""></div>
+      <span class="navLabel">Профиль</span>
+    </button>
+  </div>
+</nav>
+
+<!-- тост подтверждения сохранения -->
+<div class="savedToast" id="savedToast">✓ Настройки сохранены</div>
+
+<!-- ============================================================
+     5 ЭКРАНОВ — каждый в своём screen-блоке (section class="screen" id="screen-XXX")
+     ============================================================ -->
+
+<!-- ===================== ЭКРАН: ГЛАВНАЯ ===================== -->
+<section class="screen active" id="screen-home">
+<div class="wrap">
+
+<div class="topbar">
+  <div class="hexBtn">♔</div>
+  <div class="appTitle"><h1>Прокачай себя</h1><span>мини-приложение</span></div>
+  <div class="hexBtn js-settings" role="button" tabindex="0">•••</div>
+</div>
+
+<!-- hero -->
+<section class="frame heroLg">
+  <div class="frameTopLine"></div>
+  <div class="heroPortrait"><div class="ring"></div><div class="pic"></div><div class="star s1"></div><div class="star s2"></div><div class="star s3"></div></div>
+  <div class="heroInfo">
+    <div class="heroName">Николай <span class="pen">✎</span></div>
+    <div class="heroSub">Архетип: Новичок системы<br><b>Дисциплина</b> · ведущий контур</div>
+    <div class="heroSlogan">День за днём — к лучшей версии себя.</div>
+    <div class="statRow">
+      <div class="statCol"><div class="k">Уровень</div><div class="v">9 <span class="up">↑</span></div></div>
+      <div class="statCol rank"><div class="k">Ранг</div><div class="v"><span class="medal">★</span>E · Мерцающее</div></div>
+      <div class="statCol xp"><div class="k">XP</div><div class="v">1 143</div></div>
+      <div class="heroXp full"><div class="heroXpBar"><i></i></div><div class="heroXpTxt">1 143 / 1 600 XP</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- main mission -->
+<div class="sec"><span class="star">✦</span><h2>Главная миссия</h2></div>
+<section class="frame mission" id="hm-mission">
+  <div class="frameTopLine"></div>
+  <div class="missionIcon"><svg viewBox="0 0 24 24" width="28" height="28" fill="none"><path d="M13 2L4.5 13.5H11L10 22L19.5 10H13L13 2Z" fill="#5fb8ff" stroke="#aaddff" stroke-width="1" stroke-linejoin="round" filter="drop-shadow(0 0 4px #5fb8ff)"/></svg></div>
+  <div class="missionBody">
+    <div class="missionTitle">Дневная практика: Дисциплина</div>
+    <div class="missionDesc">Выполни 3 фокус-сессии по 25 минут без отвлечений.</div>
+    <div class="missionProg">Прогресс: <span id="hm-missionProgTxt">1 / 3</span> <span class="missionProgBar"><i id="hm-missionProgBar" style="width:33%"></i></span></div>
+  </div>
+  <div class="missionReward"><div class="k">Награда</div><div class="v"><img src="assets/currency/shard.png">+150</div><small>Искры</small></div>
+</section>
+
+<!-- 4 mini cards -->
+<div class="quad">
+  <div class="hmStat spark"><div class="k">Искры<br>сегодня</div><div class="v"><img src="assets/currency/shard.png">50<span class="tot">/600</span></div><div class="miniBar"><i style="width:8%"></i></div><div class="sub">До бонуса: 100</div></div>
+  <div class="hmStat streak"><div class="k">Серия</div><div class="v">🔥87</div><div class="sub">дней подряд</div></div>
+  <div class="hmStat"><div class="k">Резонанс</div><div class="v" style="color:#9fc4ff">◆ 1</div><div class="sub">Уровень</div></div>
+  <div class="hmStat rank"><div class="k">Текущий<br>ранг</div><div class="v">E</div><div class="sub">Мерцающее</div></div>
+</div>
+
+<!-- 8 contours -->
+<div class="sec"><span class="star">✦</span><h2>8 контуров</h2><span class="right">Баланс системы ⌄</span></div>
+<section class="frame contourStrip">
+  <div class="frameTopLine"></div>
+  <div class="contourRow8" id="hm-contours8"></div>
+</section>
+
+<!-- recommended -->
+<div class="sec"><span class="star">✦</span><h2>Рекомендуемый следующий шаг</h2></div>
+<section class="frame step" style="--c:var(--body)" data-step="0">
+  <div class="stepIcon">✓</div>
+  <div class="stepBody"><div class="stepTitle">Заверши 3 фокус-сессии</div><div class="stepDesc">Укрепи контур Дисциплина</div></div>
+  <div class="stepXp"><img src="assets/currency/shard.png">+100</div><div class="stepArrow">›</div>
+</section>
+<section class="frame step" style="--c:var(--mind)" data-step="1">
+  <div class="stepIcon">📖</div>
+  <div class="stepBody"><div class="stepTitle">Прочитай 10 страниц книги</div><div class="stepDesc">Развивай контур Разум</div></div>
+  <div class="stepXp"><img src="assets/currency/shard.png">+80</div><div class="stepArrow">›</div>
+</section>
+<section class="frame step" style="--c:var(--projects)" data-step="2">
+  <div class="stepIcon">🚀</div>
+  <div class="stepBody"><div class="stepTitle">Сделай шаг к проекту</div><div class="stepDesc">Движение важнее идеала</div></div>
+  <div class="stepXp"><img src="assets/currency/shard.png">+120</div><div class="stepArrow">›</div>
+</section>
+
+<!-- daily tasks -->
+<div class="sec"><span class="star">✦</span><h2>Ежедневные задания</h2><span class="right" id="hm-dailyTimer">Обновится через 15:28:34 ↻</span></div>
+<div class="daily" id="hm-daily">
+  <div class="dCard" style="--c:var(--body)" data-daily="0" data-cur="3" data-goal="5"><div class="dCheck">✓</div><div class="dTitle">Утренняя рутина</div><div class="dDesc">Выполни 5 привычек</div><div class="dProg">3 / 5</div><div class="dXp"><img src="assets/currency/shard.png">+60</div></div>
+  <div class="dCard" style="--c:var(--discipline)" data-daily="1" data-cur="20" data-goal="50"><div class="dCheck">◷</div><div class="dTitle">Без отвлечений</div><div class="dDesc">Фокус 50 минут</div><div class="dProg">20 / 50</div><div class="dXp"><img src="assets/currency/shard.png">+80</div></div>
+  <div class="dCard" style="--c:var(--mind)" data-daily="2" data-cur="1" data-goal="3"><div class="dCheck">💬</div><div class="dTitle">Благодарность</div><div class="dDesc">Запиши 3 вещи</div><div class="dProg">1 / 3</div><div class="dXp"><img src="assets/currency/shard.png">+40</div></div>
+</div>
+
+<!-- start button -->
+<div class="startBtn" id="hm-startBtn">НАЧАТЬ ДЕНЬ ✦</div>
+
+</div>
+</section>
+<!-- =================== /ЭКРАН: ГЛАВНАЯ =================== -->
+
+<!-- ===================== ЭКРАН: КВЕСТЫ ===================== -->
+<section class="screen" id="screen-quests">
+<div class="wrap">
+
+<!-- своя шапка, без topbar-короны (по concept_quests.png) -->
+<div class="qHead">
+  <div class="qLeft">
+    <div class="qAvatar"><div class="ring"></div><div class="pic"></div></div>
+    <div class="qInfo">
+      <div class="qName">Николай <span class="pen">✎</span></div>
+      <div class="qLvl">Уровень <b>9</b></div>
+      <div class="qXpBar"><i></i></div>
+      <div class="qXpTxt">1 143 / 1 600 XP</div>
+    </div>
+  </div>
+  <div class="qTitle"><h1>Прокачай себя</h1><span>мини-приложение</span></div>
+  <div class="qRight">
+    <div class="qSparks"><img src="assets/currency/charge.png">1 143<small>Искры</small></div>
+    <div class="qBell">🔔<span class="dot"></span></div>
+  </div>
+</div>
+
+<!-- tabs -->
+<div class="tabs" id="qs-tabs">
+  <div class="tab on" data-tab="daily">ЕЖЕДНЕВНЫЕ</div>
+  <div class="tab" data-tab="weekly">НЕДЕЛЬНЫЕ</div>
+  <div class="tab locked" data-tab="epic">ЭПИЧЕСКИЕ <span class="lock">🔒</span></div>
+</div>
+
+<!-- featured quest -->
+<section class="feat" style="--body:#46e08a">
+  <div class="featTop">
+    <div class="featBadge">✓ РЕКОМЕНДУЕТСЯ</div>
+    <div class="featTimer">🕐 45 мин</div>
+  </div>
+  <div class="featBody">
+    <div class="featOrb"><img src="assets/contours/body_featured.png"></div>
+    <div class="featText">
+      <div class="featName">Утренняя перезагрузка</div>
+      <div class="featDesc">Начни день с дисциплины: тренировка,<br>холодный душ и 10 минут фокуса.</div>
+    </div>
+  </div>
+  <div class="featMetaRow">
+    <div class="featMeta">
+      <div class="k">Сложность</div>
+      <div class="v"><span class="medal">★</span>E · Мерцающее</div>
+    </div>
+    <div class="featMeta right">
+      <div class="k">Награда</div>
+      <div class="v">+120 XP &nbsp;<img src="assets/currency/charge.png">+60</div>
+    </div>
+  </div>
+  <div class="featProg">
+    <div class="lbl">Прогресс</div>
+    <div class="featProgBar"><i id="qs-featProgBar" style="width:67%"></i></div>
+    <div class="num" id="qs-featProgTxt">2 / 3</div>
+  </div>
+</section>
+
+<!-- quest grid -->
+<div class="qCards" id="qs-qCards"></div>
+
+<!-- create quest + streak -->
+<div class="bottomRow">
+  <div class="createQuest" id="qs-createQuest">
+    <div class="plus">+</div>
+    <div class="ct">Создать квест</div>
+    <div class="cd">Преврати любую цель в задание и получай награды</div>
+  </div>
+  <div class="streakBox">
+    <div class="streakHead">Серия побед <span style="opacity:.6">ⓘ</span></div>
+    <div class="streakVals">
+      <div class="sv days"><b>87</b><span>дней подряд</span></div>
+      <div class="sv mult"><b>2.1x</b><span>множитель прогресса</span></div>
+    </div>
+    <div class="streakDiamonds"><i></i><i></i><i></i><i></i><i></i></div>
+  </div>
+</div>
+
+<div class="tip">✦ Совет: выполняй задания из разных контуров, чтобы получать бонус к искрам!</div>
+
+</div>
+</section>
+<!-- =================== /ЭКРАН: КВЕСТЫ =================== -->
+
+<!-- ===================== ЭКРАН: КОНТУРЫ ===================== -->
+<section class="screen" id="screen-contours">
+<div class="wrap">
+
+<div class="topbar">
+  <div class="hexBtn">♔</div>
+  <div class="appTitle"><h1>Прокачай себя</h1><span>мини-приложение</span></div>
+  <div class="hexBtn js-settings" role="button" tabindex="0">•••</div>
+</div>
+
+<!-- hero (компактный) -->
+<section class="frame heroSm">
+  <div class="frameTopLine"></div>
+  <div class="heroPortrait"><div class="ring"></div><div class="pic"></div></div>
+  <div class="heroInfo">
+    <div class="heroName">Николай <span class="pen">✎</span></div>
+    <div class="heroSub">Архетип: Новичок системы<br><b>Дисциплина</b> · ведущий контур</div>
+    <div class="heroStatRow">
+      <div class="c"><div class="k">Уровень</div><div class="v">9</div></div>
+      <div class="c rank"><div class="k">Ранг</div><div class="v"><span class="medal">★</span>E · Мерц.</div></div>
+      <div class="c xp"><div class="k">XP</div><div class="v">1 143</div></div>
+    </div>
+    <div class="heroXpBar"><i></i></div>
+    <div class="heroXpTxt">1 143 / 1 600 XP</div>
+  </div>
+  <div class="heroBadge"><b>8</b><span>сфер</span></div>
+</section>
+
+<!-- title -->
+<div class="secTitle"><h2>Контуры</h2><span class="i">i</span></div>
+<div class="secSub">8 сфер твоего развития</div>
+
+<!-- cards -->
+<div class="cards" id="ct-cards"></div>
+
+<!-- bottom duo -->
+<div class="duo">
+  <!-- rank path -->
+  <section class="frame" style="padding:14px">
+    <div class="frameTopLine"></div>
+    <div class="blockHeadCt"><h3>Путь ранга</h3><span class="i">i</span></div>
+    <div class="blockSub">До ранга <b>E · Мерцающее</b></div>
+    <div id="ct-rankList"></div>
+    <div class="rankAll" id="ct-rankAll">✦ Все условия для повышения ранга ›</div>
+  </section>
+
+  <!-- dominant + radar -->
+  <section class="frame" style="padding:14px">
+    <div class="frameTopLine"></div>
+    <div class="blockHeadCt"><h3>Доминирующий контур</h3><span class="i">i</span></div>
+    <div style="height:6px"></div>
+    <div class="domCard">
+      <div class="domOrb"><img src="assets/contours/discipline.png"></div>
+      <div class="domInfo"><div class="dn">Дисциплина</div><div class="dl">Уровень 2 · Активен</div><div class="dd">Твоя основная сила и опора на пути.</div></div>
+    </div>
+    <div class="blockHeadCt"><h3>Баланс сфер</h3><span class="i">i</span></div>
+    <div class="radarWrap ct-radarWrap"><div id="ct-radar"></div></div>
+  </section>
+</div>
+
+</div>
+</section>
+<!-- =================== /ЭКРАН: КОНТУРЫ =================== -->
+
+<!-- ===================== ЭКРАН: АНАЛИТИКА ===================== -->
+<section class="screen" id="screen-analytics">
+<div class="wrap">
+
+<div class="topbar">
+  <div class="hexBtn">♔</div>
+  <div class="appTitle"><h1>Прокачай себя</h1><span>мини-приложение</span></div>
+  <div class="hexBtn js-settings" role="button" tabindex="0">•••</div>
+</div>
+
+<!-- hero (аналитика-вариант: резонанс-плашка справа) -->
+<section class="frame heroSm">
+  <div class="frameTopLine"></div>
+  <div class="heroPortrait"><div class="ring"></div><div class="pic"></div></div>
+  <div class="heroInfo">
+    <div class="heroEyebrow">Аналитика</div>
+    <div class="heroDesc">Отслеживай прогресс.<br>Становись сильнее каждый день.</div>
+    <div class="heroName">Николай <span class="pen">✎</span></div>
+    <div class="heroSub">Ранг: <b>E · Мерцающее</b><br>Архетип: <span class="gold">Новичок системы</span></div>
+  </div>
+  <div class="heroResonBadge">
+    <div class="an-coreMini"><div class="halo"></div><img src="assets/core/rank_E.png"></div>
+    <div class="rt">РЕЗОНАНС 1</div>
+    <div class="rv">0 / 600 искры</div>
+  </div>
+</section>
+
+<!-- mini stat cards -->
+<div class="anMiniStats">
+  <div class="anMiniStat"><div class="ic">⚡</div><div class="k">Уровень</div><div class="v">9</div><div class="delta up">↑ +1 за неделю</div></div>
+  <div class="anMiniStat"><div class="ic">🏅</div><div class="k">Ранг</div><div class="v txt">E<br>Мерцающее</div><div class="delta flat">—</div></div>
+  <div class="anMiniStat"><div class="ic">🔷</div><div class="k">Искры сегодня</div><div class="v">400<span style="font-size:11px;color:var(--muted)">/600</span></div><div class="delta up">+120 ↑</div></div>
+  <div class="anMiniStat"><div class="ic">✦</div><div class="k">Общий XP</div><div class="v">1 143</div><div class="delta up">+350 ↑</div></div>
+  <div class="anMiniStat"><div class="ic">🔥</div><div class="k">Серия</div><div class="v">87</div><div class="delta flat">дней подряд</div></div>
+  <div class="anMiniStat"><div class="ic">🏆</div><div class="k">Лучшая серия</div><div class="v">87</div><div class="delta flat">дней</div></div>
+  <div class="anMiniStat"><div class="ic">✅</div><div class="k">Заданий выполнено</div><div class="v">0</div><div class="delta flat">на сегодня</div></div>
+  <div class="anMiniStat"><div class="ic">📜</div><div class="k">Всего заданий</div><div class="v">27</div><div class="delta flat">выполнено</div></div>
+</div>
+
+<!-- weekly activity chart -->
+<section class="frame" style="padding:14px;margin-bottom:14px">
+  <div class="frameTopLine"></div>
+  <div class="chartHead">
+    <div class="chartTitle">Недельная активность</div>
+    <div class="chartDrop">Искры <span class="car">▾</span></div>
+  </div>
+  <div class="chartBox" id="an-chart"></div>
+</section>
+
+<!-- sequence -->
+<section class="frame block" style="padding:14px">
+  <div class="frameTopLine"></div>
+  <div class="blockHead"><h3>Последовательность</h3><span class="i">i</span></div>
+  <div class="seqRow" id="an-seqRow"></div>
+  <div class="seqFoot">
+    <div class="seqStreak">🔥 87 дней подряд</div>
+    <div class="seqBest">Лучший результат!</div>
+  </div>
+</section>
+
+<!-- radar -->
+<section class="frame block" style="padding:14px">
+  <div class="frameTopLine"></div>
+  <div class="blockHead"><h3>Развитие по контурам</h3><span class="i">i</span></div>
+  <div class="radarWrap an-radarWrap"><div id="an-radar"></div></div>
+</section>
+
+<!-- trends -->
+<section class="frame" style="padding:14px;margin-bottom:6px">
+  <div class="frameTopLine"></div>
+  <div class="blockHead"><h3>Тренды роста</h3><span class="i">i</span></div>
+  <div class="trendItem">
+    <div class="trendIc up">↗</div>
+    <div class="trendMid"><div class="tl">Самый быстрый рост</div><div class="tn">Дисциплина</div></div>
+    <div class="trendVal"><b class="up">+45%</b><span>за неделю</span></div>
+  </div>
+  <div class="trendItem">
+    <div class="trendIc down">↘</div>
+    <div class="trendMid"><div class="tl">Проседает</div><div class="tn">Проекты</div></div>
+    <div class="trendVal"><b class="down">−12%</b><span>за неделю</span></div>
+  </div>
+  <div class="trendNote">✦ Продолжай в том же духе!</div>
+</section>
+
+</div>
+</section>
+<!-- =================== /ЭКРАН: АНАЛИТИКА =================== -->
+
+<!-- ===================== ЭКРАН: ПРОФИЛЬ ===================== -->
+<section class="screen" id="screen-profile">
+<div class="wrap">
+
+<div class="topbar">
+  <div class="hexBtn">♔</div>
+  <div class="appTitle"><h1>Прокачай себя</h1><span>мини-приложение</span></div>
+  <div class="hexBtn js-settings" role="button" tabindex="0">•••</div>
+</div>
+
+<!-- hero -->
+<section class="frame heroLg">
+  <div class="frameTopLine"></div>
+  <div class="heroPortrait">
+    <div class="ring"></div><div class="pic"></div>
+    <div class="star s1"></div><div class="star s2"></div><div class="star s3"></div>
+  </div>
+  <div class="heroInfo">
+    <div class="heroName">Николай <span class="pen">✎</span></div>
+    <div class="heroSub">Архетип: Новичок системы<br><b>Дисциплина</b> · ведущий контур</div>
+    <div class="statRow">
+      <div class="statCol"><div class="k">Уровень</div><div class="v">9 <span class="up">↑</span></div></div>
+      <div class="statCol rank"><div class="k">Ранг</div><div class="v"><span class="medal">★</span>E · Мерцающее</div></div>
+      <div class="statCol xp"><div class="k">XP</div><div class="v">1 143</div></div>
+    </div>
+    <div class="heroXp">
+      <div class="heroXpBar"><i></i></div>
+      <div class="heroXpTxt">1 143 / 1 600 XP</div>
+    </div>
+  </div>
+</section>
+
+<!-- orbit -->
+<section class="orbitWrap" id="pf-orbit">
+  <div class="orbitBgLines"></div>
+  <div class="orbitRing o1"></div><div class="orbitRing oConnect"></div><div class="orbitRing o2"></div>
+  <div class="orbitMark" style="left:8%">◇</div><div class="orbitMark" style="left:92%">◇</div>
+  <div class="coreCenter">
+    <div class="coreHalo"></div><div class="coreGlyph"></div><div class="coreStar"></div>
+    <div class="coreWing l"></div><div class="coreWing r"></div>
+    <div class="coreImg"></div>
+    <div class="coreLabel"><b>ЯДРО СИСТЕМЫ</b><span>Резонанс активен</span></div>
+  </div>
+</section>
+
+<!-- resonance -->
+<section class="frame reson">
+  <div class="frameTopLine"></div>
+  <div class="resonDial"><div><b>1</b><span>РЕЗОНАНС</span></div></div>
+  <div class="resonMid">
+    <div class="rh">Резонанс <span class="i">i</span></div>
+    <div class="resonSpark"><span class="sparkLbl">Искры системы</span><img src="assets/currency/shard.png"><b>400</b><span class="tot">/ 600</span></div>
+    <div class="resonBar"><i></i></div>
+    <div class="resonNext">До уровня 2: <b>+200 искр</b> ›</div>
+  </div>
+  <div class="resonStreak"><div class="k">СЕРИЯ</div><div class="v">🔥 87</div><small>дней подряд</small></div>
+</section>
+<section class="frame heatRow" style="padding:11px 14px;margin-top:8px">
+  <div class="l">🔥 Жар системы: <b>устойчивый</b></div>
+  <div class="r"><b>2.1x</b> бонус к прогрессу ⌄</div>
+</section>
+
+<!-- mini stats -->
+<section class="pfMiniStats">
+  <div class="pfMiniStat"><div class="ic">✓</div><div class="v">0</div><div class="k">Задания<br>на сегодня</div></div>
+  <div class="pfMiniStat"><div class="ic">✦</div><div class="v">50</div><div class="k">Опыт<br>сегодня</div></div>
+  <div class="pfMiniStat"><div class="ic">🏆</div><div class="v">87</div><div class="k">Лучшая<br>серия</div></div>
+  <div class="pfMiniStat"><div class="ic">◈</div><div class="v txt">Дисциплина</div><div class="k">Контур<br>ведущий</div></div>
+</section>
+
+</div>
+</section>
+<!-- =================== /ЭКРАН: ПРОФИЛЬ =================== -->
+
+<!-- ===================== ОВЕРЛЕЙ: НАСТРОЙКИ ===================== -->
+<div class="ovl" id="settingsOvl" aria-hidden="true">
+  <div class="ovlHead">
+    <h2><span class="gear">⚙</span> Настройки</h2>
+    <button class="ovlClose" id="settingsClose" aria-label="Закрыть">✕</button>
+  </div>
+  <div class="ovlBody">
+
+    <div class="setGroup">
+      <div class="setGroupTitle">Профиль</div>
+      <div class="setCard">
+        <div class="setRow">
+          <div class="setIco">👤</div>
+          <div class="setMid">
+            <div class="setName">Имя</div>
+            <input class="setInput" id="setName" type="text" maxlength="24" placeholder="Твоё имя" value="Николай">
+          </div>
+        </div>
+        <div class="setRow">
+          <div class="setIco">🎯</div>
+          <div class="setMid">
+            <div class="setName">Архетип</div>
+            <input class="setInput" id="setArchetype" type="text" maxlength="32" placeholder="Архетип" value="Новичок системы">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="setGroup">
+      <div class="setGroupTitle">Приложение</div>
+      <div class="setCard">
+        <div class="setRow">
+          <div class="setIco">🔔</div>
+          <div class="setMid"><div class="setName">Уведомления</div><div class="setDesc">Напоминания о заданиях и серии</div></div>
+          <div class="setRight"><div class="tg on" data-key="notif"></div></div>
+        </div>
+        <div class="setRow">
+          <div class="setIco">🔊</div>
+          <div class="setMid"><div class="setName">Звуки</div><div class="setDesc">Звук при выполнении задания</div></div>
+          <div class="setRight"><div class="tg on" data-key="sound"></div></div>
+        </div>
+        <div class="setRow">
+          <div class="setIco">✨</div>
+          <div class="setMid"><div class="setName">Анимации и эффекты</div><div class="setDesc">Свечение ядра, переходы, частицы</div></div>
+          <div class="setRight"><div class="tg on" data-key="fx"></div></div>
+        </div>
+        <div class="setRow">
+          <div class="setIco">✦</div>
+          <div class="setMid"><div class="setName">Звёздный фон</div><div class="setDesc">Мерцающая звёздная текстура</div></div>
+          <div class="setRight"><div class="tg on" data-key="stars"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="setGroup">
+      <div class="setGroupTitle">Данные</div>
+      <div class="setCard">
+        <div class="setRow">
+          <div class="setIco" style="color:#ff9a9a">↺</div>
+          <div class="setMid"><div class="setName">Сбросить прогресс дня</div><div class="setDesc">Обнулить дневные задания и миссию</div></div>
+        </div>
+        <div class="setRow" style="padding-top:0;border:none">
+          <button class="setBtn" id="setReset">Сбросить день</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="setVer">ЯДРО · Прокачай себя · версия 1.0</div>
+  </div>
+
+  <div class="ovlFoot">
+    <button class="saveBtn" id="settingsSave">Сохранить</button>
+  </div>
+</div>
+<!-- =================== /ОВЕРЛЕЙ: НАСТРОЙКИ =================== -->
+
+<script>
+/* ============================================================
+   ПЕРЕКЛЮЧАТЕЛЬ ЭКРАНОВ
+   Любой элемент с data-target="home|quests|contours|analytics|profile"
+   переключает видимый .screen и активную кнопку nav.
+   ============================================================ */
+/* ============================================================
+   ПЕРЕКЛЮЧАТЕЛЬ ЭКРАНОВ + СКОЛЬЗЯЩАЯ ПОДСВЕТКА
+   ============================================================ */
+const ORDER=['home','quests','contours','analytics','profile'];
+const navGlass=document.getElementById('navGlass');
+const navHi=document.getElementById('navHi');
+const navItems=Array.from(document.querySelectorAll('#mainNav .navItem'));
+
+function positionHi(item, instant){
+  if(!item) return;
+  const gr=navGlass.getBoundingClientRect();
+  const ir=item.getBoundingClientRect();
+  if(instant) navHi.style.transition='none';
+  navHi.style.width=(ir.width-6)+'px';
+  navHi.style.transform=`translateX(${ir.left-gr.left+3}px)`;
+  navGlass.style.setProperty('--navc', item.dataset.color||'#6fd0ff');
+  if(instant){ void navHi.offsetWidth; navHi.style.transition=''; }
+}
+
+let currentScreen='home';
+function showScreen(name){
+  if(!ORDER.includes(name)) return;
+  currentScreen=name;
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  const target=document.getElementById('screen-'+name);
+  if(target) target.classList.add('active');
+  const activeItem=navItems.find(b=>b.dataset.target===name);
+  navItems.forEach(b=>b.classList.toggle('on', b.dataset.target===name));
+  positionHi(activeItem);
+  window.scrollTo(0,0);
+}
+
+/* --- скольжение пальцем по самой панели: ведёшь — вкладки переключаются --- */
+(function(){
+  let dragging=false;
+  function itemAtX(x){
+    for(const it of navItems){
+      const r=it.getBoundingClientRect();
+      if(x>=r.left && x<=r.right) return it;
+    }
+    // за краями — ближайшая крайняя
+    return x < navItems[0].getBoundingClientRect().left ? navItems[0] : navItems[navItems.length-1];
+  }
+  function pick(x){
+    const it=itemAtX(x);
+    if(it && it.dataset.target!==currentScreen){
+      navHi.classList.add('drag');
+      showScreen(it.dataset.target);
+    }
+  }
+  navGlass.addEventListener('pointerdown', e=>{
+    dragging=true;
+    navGlass.setPointerCapture(e.pointerId);
+    navHi.classList.add('drag');
+    pick(e.clientX);
+  });
+  navGlass.addEventListener('pointermove', e=>{ if(dragging) pick(e.clientX); });
+  function endDrag(){ if(!dragging) return; dragging=false; navHi.classList.remove('drag'); }
+  navGlass.addEventListener('pointerup', endDrag);
+  navGlass.addEventListener('pointercancel', endDrag);
+})();
+
+/* --- свайп по контенту влево/вправо: листание экранов --- */
+(function(){
+  let sx=0, sy=0, tracking=false;
+  document.addEventListener('touchstart', e=>{
+    if(document.getElementById('settingsOvl').classList.contains('show')) return;
+    if(e.target.closest('#mainNav')) return;            // по панели — своя логика
+    if(e.touches.length!==1) return;
+    sx=e.touches[0].clientX; sy=e.touches[0].clientY; tracking=true;
+  }, {passive:true});
+  document.addEventListener('touchend', e=>{
+    if(!tracking) return; tracking=false;
+    const dx=e.changedTouches[0].clientX-sx, dy=e.changedTouches[0].clientY-sy;
+    if(Math.abs(dx)>55 && Math.abs(dx)>Math.abs(dy)*1.6){
+      const i=ORDER.indexOf(currentScreen);
+      if(dx<0 && i<ORDER.length-1) showScreen(ORDER[i+1]);   // свайп влево → следующий
+      else if(dx>0 && i>0) showScreen(ORDER[i-1]);           // свайп вправо → предыдущий
+    }
+  }, {passive:true});
+})();
+
+window.addEventListener('resize', ()=>{
+  const it=navItems.find(b=>b.dataset.target===currentScreen);
+  positionHi(it, true);
+});
+
+/* ============================================================
+   ОВЕРЛЕЙ НАСТРОЕК — открыть поверх, сохранить, закрыть
+   ============================================================ */
+(function(){
+  const ovl=document.getElementById('settingsOvl');
+  const KEY='yadro_settings_v1';
+
+  // тогглы
+  ovl.querySelectorAll('.tg').forEach(tg=>{
+    tg.addEventListener('click', ()=>tg.classList.toggle('on'));
+  });
+
+  function applyFx(on){ document.body.classList.toggle('no-fx', !on); }
+  function applyStars(on){ document.body.classList.toggle('no-stars', !on); }
+
+  function loadSettings(){
+    let s={};
+    try{ s=JSON.parse(localStorage.getItem(KEY)||'{}'); }catch(e){ s={}; }
+    if(s.name!=null) document.getElementById('setName').value=s.name;
+    if(s.archetype!=null) document.getElementById('setArchetype').value=s.archetype;
+    ovl.querySelectorAll('.tg').forEach(tg=>{
+      const k=tg.dataset.key;
+      if(s[k]!=null) tg.classList.toggle('on', !!s[k]);
+    });
+    // применить визуальные тогглы сразу
+    const fx=ovl.querySelector('.tg[data-key="fx"]').classList.contains('on');
+    const stars=ovl.querySelector('.tg[data-key="stars"]').classList.contains('on');
+    applyFx(fx); applyStars(stars);
+  }
+
+  function applyName(name){
+    if(!name) return;
+    document.querySelectorAll('.heroName, .qName').forEach(el=>{
+      // первый текстовый узел = имя, дальше идёт <span class="pen">
+      const pen=el.querySelector('.pen');
+      el.textContent=name+' ';
+      if(pen) el.appendChild(pen);
+    });
+  }
+
+  function saveSettings(){
+    const s={
+      name:document.getElementById('setName').value.trim()||'Игрок',
+      archetype:document.getElementById('setArchetype').value.trim(),
+    };
+    ovl.querySelectorAll('.tg').forEach(tg=>{ s[tg.dataset.key]=tg.classList.contains('on'); });
+    try{ localStorage.setItem(KEY, JSON.stringify(s)); }catch(e){}
+    applyName(s.name);
+    applyFx(s.fx); applyStars(s.stars);
+    // подтверждение + закрытие
+    const btn=document.getElementById('settingsSave');
+    btn.classList.add('saved'); btn.textContent='Сохранено ✓';
+    const toast=document.getElementById('savedToast'); toast.classList.add('show');
+    setTimeout(()=>{ toast.classList.remove('show'); }, 1600);
+    setTimeout(()=>{ closeSettings(); btn.classList.remove('saved'); btn.textContent='Сохранить'; }, 480);
+  }
+
+  function openSettings(){ loadSettings(); ovl.classList.add('show'); ovl.setAttribute('aria-hidden','false'); }
+  function closeSettings(){ ovl.classList.remove('show'); ovl.setAttribute('aria-hidden','true'); }
+
+  document.querySelectorAll('.js-settings').forEach(b=>b.addEventListener('click', openSettings));
+  document.getElementById('settingsClose').addEventListener('click', closeSettings);
+  document.getElementById('settingsSave').addEventListener('click', saveSettings);
+  document.addEventListener('keydown', e=>{ if(e.key==='Escape' && ovl.classList.contains('show')) closeSettings(); });
+
+  // сброс прогресса дня
+  document.getElementById('setReset').addEventListener('click', ()=>{
+    if(window.resetDay) window.resetDay();
+    const btn=document.getElementById('setReset');
+    btn.textContent='День сброшен ✓';
+    setTimeout(()=>btn.textContent='Сбросить день', 1400);
+  });
+
+  // применить сохранённое при загрузке (имя/эффекты), даже без открытия настроек
+  (function initApply(){
+    let s={}; try{ s=JSON.parse(localStorage.getItem(KEY)||'{}'); }catch(e){}
+    if(s.name) applyName(s.name);
+    if(s.fx===false) applyFx(false);
+    if(s.stars===false) applyStars(false);
+  })();
+})();
+
+/* старт: подсветка на Главной */
+showScreen('home');
+positionHi(navItems[0], true);
+
+/* ============================================================
+   ЭКРАН: ГЛАВНАЯ — JS (изолирован в своей функции)
+   ============================================================ */
+(function(){
+  const C=[
+   {f:'body',c:'var(--body)',lv:1,xp:120},{f:'mind',c:'var(--mind)',lv:1,xp:80},
+   {f:'discipline',c:'var(--discipline)',lv:2,xp:200},{f:'projects',c:'var(--projects)',lv:1,xp:60},
+   {f:'money',c:'var(--money)',lv:1,xp:110},{f:'social',c:'var(--social)',lv:1,xp:90},
+   {f:'energy',c:'var(--energy)',lv:1,xp:100},{f:'creativity',c:'var(--creativity)',lv:1,xp:70},
+  ];
+  const grid=document.getElementById('hm-contours8');
+  grid.innerHTML=C.map(s=>`
+    <div class="cMini" style="--c:${s.c}" data-go-contours="1">
+      <div class="cBall"><img src="assets/contours/${s.f}.png"><span class="lv">${s.lv}</span></div>
+      <div class="xp">${s.xp}</div><div class="b"><i style="width:${Math.round(s.xp/600*100)}%"></i></div>
+    </div>`).join('');
+  // клик по мини-сфере контура на Главной → переходим на экран Контуры (визуальная связь между экранами)
+  grid.querySelectorAll('[data-go-contours]').forEach(el=>{
+    el.addEventListener('click', ()=>showScreen('contours'));
+  });
+
+  // клик по карточке "рекомендуемый шаг" → визуально отмечаем выполненным (вычёркивание + затухание)
+  document.querySelectorAll('#screen-home .step').forEach(el=>{
+    el.addEventListener('click', ()=>{
+      if(el.dataset.done) return;
+      el.dataset.done='1';
+      el.style.opacity='.45';
+      el.querySelector('.stepIcon').textContent='✓';
+      el.querySelector('.stepArrow').textContent='✓';
+    });
+  });
+
+  // снимок исходного состояния ежедневных карточек (для сброса дня)
+  const dailyCards=Array.from(document.querySelectorAll('#screen-home .dCard'));
+  const dailyInit=dailyCards.map(el=>({
+    cur:el.dataset.cur, goal:el.dataset.goal,
+    prog:el.querySelector('.dProg').textContent,
+    check:el.querySelector('.dCheck').textContent
+  }));
+
+  // клик по ежедневной карточке → +1 к прогрессу (визуально, в памяти, без записи в БД)
+  dailyCards.forEach(el=>{
+    el.addEventListener('click', ()=>{
+      let cur=parseInt(el.dataset.cur,10), goal=parseInt(el.dataset.goal,10);
+      if(cur>=goal) return;
+      cur=Math.min(goal, cur+1);
+      el.dataset.cur=cur;
+      el.querySelector('.dProg').textContent=cur+' / '+goal;
+      if(cur>=goal){
+        el.classList.add('done');
+        el.querySelector('.dCheck').textContent='✓';
+      }
+    });
+  });
+
+  // кнопка "НАЧАТЬ ДЕНЬ" → двигает главную миссию на шаг вперёд (демо-отклик)
+  const startBtn=document.getElementById('hm-startBtn');
+  let missionStep=1, missionGoal=3;
+  function renderMission(){
+    document.getElementById('hm-missionProgTxt').textContent=missionStep+' / '+missionGoal;
+    document.getElementById('hm-missionProgBar').style.width=Math.round(missionStep/missionGoal*100)+'%';
+    startBtn.textContent = missionStep>=missionGoal ? 'ДЕНЬ ЗАВЕРШЁН ✓' : 'НАЧАТЬ ДЕНЬ ✦';
+  }
+  startBtn.addEventListener('click', ()=>{
+    if(missionStep<missionGoal) missionStep++;
+    renderMission();
+    startBtn.style.transform='scale(.96)';
+    setTimeout(()=>startBtn.style.transform='',150);
+  });
+
+  // сброс дня — вызывается из Настроек
+  window.resetDay=function(){
+    dailyCards.forEach((el,i)=>{
+      el.dataset.cur=dailyInit[i].cur;
+      el.dataset.goal=dailyInit[i].goal;
+      el.querySelector('.dProg').textContent=dailyInit[i].prog;
+      el.querySelector('.dCheck').textContent=dailyInit[i].check;
+      el.classList.remove('done');
+    });
+    missionStep=1; renderMission();
+  };
+})();
+
+/* ============================================================
+   ЭКРАН: КВЕСТЫ — JS (изолирован в своей функции)
+   DATA: Q[] — каждая запись = квест по контуру. При встройке в yadro_app
+   время/награда/грань брать из реального шаблона квеста и coreRank()/contourLevel().
+   ============================================================ */
+(function(){
+  const Q=[
+   {n:'Тело',       f:'body',       c:'--body',       grade:'D', state:'Стабильное', time:'30 мин', xp:80,  charge:40},
+   {n:'Разум',      f:'mind',       c:'--mind',       grade:'D', state:'Стабильное', time:'25 мин', xp:80,  charge:40},
+   {n:'Дисциплина', f:'discipline', c:'--discipline', grade:'C', state:'Устойчивое', time:'20 мин', xp:100, charge:50},
+   {n:'Проекты',    f:'projects',   c:'--projects',   grade:'C', state:'Устойчивое', time:'40 мин', xp:100, charge:50},
+   {n:'Деньги',     f:'money',      c:'--money',      grade:'B', state:'Надёжное',   time:'35 мин', xp:120, charge:60},
+   {n:'Соц. связи', f:'social',     c:'--social',     grade:'D', state:'Стабильное', time:'30 мин', xp:80,  charge:40},
+   {n:'Энергия',    f:'energy',     c:'--energy',     grade:'D', state:'Стабильное', time:'20 мин', xp:80,  charge:40},
+   {n:'Креатив',    f:'creativity', c:'--creativity', grade:'C', state:'Устойчивое', time:'25 мин', xp:100, charge:50},
+  ];
+  const grid=document.getElementById('qs-qCards');
+  grid.innerHTML=Q.map((q,i)=>`
+   <div class="qCard" style="--c:var(${q.c})" data-qi="${i}">
+     <div class="qCardTop">
+       <div class="qOrb"><img src="assets/contours/${q.f}.png"></div>
+       <div class="qTime">🕐 ${q.time}</div>
+     </div>
+     <div class="qCardName">${q.n}</div>
+     <div class="qCardGrade"><b>${q.grade}</b> · ${q.state}</div>
+     <div class="qCardFoot">
+       <div class="qReward"><span class="xp">+${q.xp} XP</span> <img src="assets/currency/charge.png">+${q.charge}</div>
+       <div class="qStart" data-start="${i}">Начать</div>
+     </div>
+   </div>`).join('');
+
+  // кнопка "Начать" у карточки квеста → визуально помечаем как выполненный
+  grid.querySelectorAll('[data-start]').forEach(btn=>{
+    btn.addEventListener('click', (e)=>{
+      e.stopPropagation();
+      if(btn.classList.contains('done')) return;
+      btn.textContent='Готово ✓';
+      btn.classList.add('done');
+      btn.closest('.qCard').classList.add('done');
+    });
+  });
+
+  // табы Ежедневные/Недельные/Эпические — переключаем активный таб.
+  // ЗАМЕТКА: контента под "Недельные" в концепте не было (виден был только активный таб
+  // "Ежедневные"), а "Эпические" заблокирована замком — поэтому "Недельные" сейчас
+  // показывает тот же набор карточек как заглушка до появления реальных недельных квестов.
+  document.querySelectorAll('#qs-tabs .tab').forEach(tab=>{
+    tab.addEventListener('click', ()=>{
+      if(tab.classList.contains('locked')) return;
+      document.querySelectorAll('#qs-tabs .tab').forEach(t=>t.classList.remove('on'));
+      tab.classList.add('on');
+    });
+  });
+
+  // "Создать квест" — заглушка-отклик (открытие формы создания не входит в этот этап)
+  document.getElementById('qs-createQuest').addEventListener('click', function(){
+    this.style.borderColor='rgba(90,180,255,.5)';
+    this.querySelector('.ct').textContent='Скоро здесь будет форма';
+    setTimeout(()=>{ this.querySelector('.ct').textContent='Создать квест'; this.style.borderColor=''; },1600);
+  });
+})();
+
+/* ============================================================
+   ЭКРАН: КОНТУРЫ — JS (изолирован, id с префиксом ct-)
+   ============================================================ */
+(function(){
+  const C=[
+   {n:'Тело',f:'body',c:'--body',lv:1,xp:120,st:'Растёт'},
+   {n:'Разум',f:'mind',c:'--mind',lv:1,xp:80,st:'Тлеет'},
+   {n:'Дисциплина',f:'discipline',c:'--discipline',lv:2,xp:200,st:'Активен'},
+   {n:'Проекты',f:'projects',c:'--projects',lv:1,xp:60,st:'Тлеет'},
+   {n:'Деньги',f:'money',c:'--money',lv:1,xp:110,st:'Тлеет'},
+   {n:'Соц. связи',f:'social',c:'--social',lv:1,xp:90,st:'Тлеет'},
+   {n:'Энергия',f:'energy',c:'--energy',lv:1,xp:100,st:'Растёт'},
+   {n:'Креатив',f:'creativity',c:'--creativity',lv:1,xp:70,st:'Тлеет'},
+  ];
+  const MAX=600;
+  document.getElementById('ct-cards').innerHTML=C.map((s,i)=>`
+   <div class="card" style="--c:var(${s.c})" data-ci="${i}">
+     <div class="cardName">${s.n}</div>
+     <div class="cardOrb"><img src="assets/contours/${s.f}.png"><span class="cardLv">${s.lv}</span></div>
+     <div class="cardMeta"><div class="lvl">Уровень <b>${s.lv}</b></div></div>
+     <div class="cardState">${s.st}</div>
+     <div class="cardBar"><i style="width:${Math.round(s.xp/MAX*100)}%"></i></div>
+     <div class="cardXp">${s.xp} / ${MAX}</div>
+   </div>`).join('');
+
+  // клик по карточке контура — лёгкий визуальный пульс (демо-отклик; полноценная страница
+  // деталей контура не входит в этот этап)
+  document.querySelectorAll('#ct-cards .card').forEach(el=>{
+    el.addEventListener('click', ()=>{
+      el.style.transform='scale(.97)';
+      setTimeout(()=>el.style.transform='',150);
+    });
+  });
+
+  const RANK=[
+   {ic:'🔵',nm:'Искры системы',cur:400,goal:600,hint:'+200 искр до повышения',col:'linear-gradient(90deg,#2f7fd0,#6fd0ff)'},
+   {ic:'✅',nm:'Выполнено заданий',cur:3,goal:10,hint:'Выполни ещё 7 заданий',col:'linear-gradient(90deg,#27c98a,#46e08a)'},
+   {ic:'🔥',nm:'Серия дней',cur:87,goal:90,hint:'Ещё 3 дня до бонуса',col:'linear-gradient(90deg,#ff7a2f,#ffb347)'},
+   {ic:'⚖',nm:'Баланс контуров',cur:62,goal:75,unit:'%',hint:'Подними баланс до 75%',col:'linear-gradient(90deg,#36c9a0,#6fe0c0)'},
+  ];
+  document.getElementById('ct-rankList').innerHTML=RANK.map(r=>{
+   const p=Math.min(100,Math.round(r.cur/r.goal*100));const u=r.unit||'';
+   return `<div class="rankItem"><div class="rankTop"><span class="ic">${r.ic}</span><span class="nm">${r.nm}</span><span class="val">${r.cur}${u} <span class="tot">/ ${r.goal}${u}</span></span></div>
+    <div class="rankBar"><i style="width:${p}%;background:${r.col}"></i></div>
+    <div class="rankHint">${r.hint}</div></div>`;
+  }).join('');
+
+  // radar (8-угольник) — id у defs/filters с префиксом ct- чтобы не пересекаться с Аналитикой
+  const vals=C.map(s=>s.xp/MAX);
+  const cx=120,cy=120,R=92,N=8;
+  const colorVar=s=>getComputedStyle(document.documentElement).getPropertyValue(s).trim();
+  const pt=(i,r)=>{const a=(-90+i*360/N)*Math.PI/180;return [cx+r*Math.cos(a), cy+r*Math.sin(a)];};
+  let web='';
+  [0.4,0.7,1].forEach(k=>{
+    let p=C.map((_,i)=>pt(i,R*k).join(',')).join(' ');
+    web+=`<polygon points="${p}" fill="none" stroke="rgba(110,150,220,.18)" stroke-width="1"/>`;
+  });
+  let spokes=C.map((_,i)=>{const[x,y]=pt(i,R);return `<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="rgba(110,150,220,.14)" stroke-width="1"/>`}).join('');
+  let valp=C.map((s,i)=>pt(i,R*Math.max(.12,vals[i])).join(',')).join(' ');
+  let icons=C.map((s,i)=>{const[x,y]=pt(i,R+16);return `<image href="assets/contours/${s.f}.png" x="${x-11}" y="${y-11}" width="22" height="22" opacity="0.95"/>`}).join('');
+  let dots=C.map((s,i)=>{const[x,y]=pt(i,R*Math.max(.12,vals[i]));return `<circle cx="${x}" cy="${y}" r="2.5" fill="${colorVar(s.c)}"/>`}).join('');
+  const svg=`<svg class="rsvg" viewBox="0 0 240 240" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+    <defs><radialGradient id="ct-rg" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="rgba(90,170,255,.45)"/><stop offset="70%" stop-color="rgba(70,150,255,.22)"/><stop offset="100%" stop-color="rgba(70,150,255,.08)"/></radialGradient>
+    <filter id="ct-glow"><feGaussianBlur stdDeviation="2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+    ${web}${spokes}
+    <polygon points="${valp}" fill="url(#ct-rg)" stroke="#6fc0ff" stroke-width="2" filter="url(#ct-glow)"/>
+    ${dots}${icons}
+    <circle cx="${cx}" cy="${cy}" r="30" fill="rgba(8,16,30,.85)" stroke="rgba(120,170,255,.35)" stroke-width="1"/>
+    <text x="${cx}" y="${cy-2}" text-anchor="middle" font-size="19" font-weight="800" fill="#cfe6ff" font-family="Arial">62%</text>
+    <text x="${cx}" y="${cy+12}" text-anchor="middle" font-size="8" letter-spacing="1" fill="#7d92b4" font-family="Arial">БАЛАНС</text>
+  </svg>`;
+  document.getElementById('ct-radar').innerHTML=svg;
+
+  // "Все условия для повышения ранга ›" → переходим на Профиль (где видна общая прогрессия)
+  document.getElementById('ct-rankAll').addEventListener('click', ()=>showScreen('profile'));
+})();
+
+/* ============================================================
+   ЭКРАН: АНАЛИТИКА — JS (изолирован, id с префиксом an-)
+   ============================================================ */
+(function(){
+  const WEEK=[
+   {d:'Пн',v:80},{d:'Вт',v:96},{d:'Ср',v:110},{d:'Чт',v:76},
+   {d:'Пт',v:62},{d:'Сб',v:48},{d:'Вс',v:74},
+  ];
+
+  const W=360,H=210,padL=28,padR=8,padT=16,padB=26;
+  const innerW=W-padL-padR, innerH=H-padT-padB;
+  const maxV=120, step=24, gridN=5;
+  const xPos=i=>padL+ (i/(WEEK.length-1))*innerW;
+  const yPos=v=>padT+ innerH - (v/maxV)*innerH;
+
+  let gridLines='', gridLabels='';
+  for(let g=0; g<=gridN; g++){
+    const val=g*step; const yy=yPos(val);
+    gridLines+=`<line x1="${padL}" y1="${yy}" x2="${W-padR}" y2="${yy}" stroke="rgba(120,160,220,.12)" stroke-width="1" stroke-dasharray="${g==0?'0':'3,4'}"/>`;
+    gridLabels+=`<text x="${padL-6}" y="${yy+3}" text-anchor="end" font-size="9" fill="#7d92b4" font-family="Arial">${val}</text>`;
+  }
+  const pts=WEEK.map((p,i)=>[xPos(i),yPos(p.v)]);
+  const path=pts.map((p,i)=>(i==0?'M':'L')+p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ');
+  const areaPath=path+` L${pts[pts.length-1][0].toFixed(1)},${padT+innerH} L${pts[0][0].toFixed(1)},${padT+innerH} Z`;
+  let dotsLabels='';
+  WEEK.forEach((p,i)=>{
+    const [px,py]=pts[i];
+    dotsLabels+=`<circle cx="${px}" cy="${py}" r="4" fill="#0a1424" stroke="#7fd6ff" stroke-width="2"/>`;
+    dotsLabels+=`<circle cx="${px}" cy="${py}" r="1.6" fill="#7fd6ff"/>`;
+    dotsLabels+=`<text x="${px}" y="${py-11}" text-anchor="middle" font-size="11" font-weight="700" fill="#cfe6ff" font-family="Arial">${p.v}</text>`;
+  });
+  let dayLabels=WEEK.map((p,i)=>`<text x="${xPos(i)}" y="${H-6}" text-anchor="middle" font-size="10.5" fill="#7d92b4" font-family="Arial">${p.d}</text>`).join('');
+  const lineSvg=`<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">
+    <defs><linearGradient id="an-areaGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="rgba(70,150,255,.32)"/>
+      <stop offset="100%" stop-color="rgba(70,150,255,0)"/>
+    </linearGradient>
+    <filter id="an-lineGlow"><feGaussianBlur stdDeviation="2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+    ${gridLines}${gridLabels}
+    <path d="${areaPath}" fill="url(#an-areaGrad)" stroke="none"/>
+    <path d="${path}" fill="none" stroke="#46b6ff" stroke-width="2.4" filter="url(#an-lineGlow)" stroke-linecap="round" stroke-linejoin="round"/>
+    ${dotsLabels}
+    ${dayLabels}
+  </svg>`;
+  document.getElementById('an-chart').innerHTML=lineSvg;
+
+  document.getElementById('an-seqRow').innerHTML=WEEK.map(p=>`
+   <div><div class="d">${p.d}</div><div class="seqCheck"><span>✓</span></div></div>
+  `).join('');
+
+  const C=[
+   {n:'Тело',f:'body',c:'--body',xp:120},
+   {n:'Разум',f:'mind',c:'--mind',xp:80},
+   {n:'Проекты',f:'projects',c:'--projects',xp:60},
+   {n:'Соц. связи',f:'social',c:'--social',xp:90},
+   {n:'Деньги',f:'money',c:'--money',xp:110},
+   {n:'Энергия',f:'energy',c:'--energy',xp:100},
+   {n:'Дисциплина',f:'discipline',c:'--discipline',xp:200},
+   {n:'Креатив',f:'creativity',c:'--creativity',xp:70},
+  ];
+  const MAX=600;
+  const vals=C.map(s=>s.xp/MAX);
+  const cx=185,cy=170,R=100,N=8;
+  const colorVar=s=>getComputedStyle(document.documentElement).getPropertyValue(s).trim();
+  const pt=(i,r)=>{const a=(-90+i*360/N)*Math.PI/180;return [cx+r*Math.cos(a), cy+r*Math.sin(a)];};
+  let web='';
+  [0.4,0.7,1].forEach(k=>{
+    let p=C.map((_,i)=>pt(i,R*k).join(',')).join(' ');
+    web+=`<polygon points="${p}" fill="none" stroke="rgba(110,150,220,.18)" stroke-width="1"/>`;
+  });
+  let spokes=C.map((_,i)=>{const[x,y]=pt(i,R);return `<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="rgba(110,150,220,.14)" stroke-width="1"/>`}).join('');
+  let valp=C.map((s,i)=>pt(i,R*Math.max(.12,vals[i])).join(',')).join(' ');
+  let icons=C.map((s,i)=>{const[x,y]=pt(i,R+18);return `<image href="assets/contours/${s.f}.png" x="${x-11}" y="${y-11}" width="22" height="22" opacity="0.95"/>`}).join('');
+  let lbls=C.map((s,i)=>{const[x,y]=pt(i,R+39);return `<text x="${x}" y="${y+3}" text-anchor="middle" font-size="10" font-weight="700" fill="#cdddf2" font-family="Arial">${s.n}</text><text x="${x}" y="${y+14}" text-anchor="middle" font-size="8.5" fill="#7d92b4" font-family="Arial">${s.xp}/${MAX}</text>`}).join('');
+  let dots=C.map((s,i)=>{const[x,y]=pt(i,R*Math.max(.12,vals[i]));return `<circle cx="${x}" cy="${y}" r="3.5" fill="${colorVar(s.c)}"/>`}).join('');
+  const radarSvg=`<svg class="rsvg" viewBox="0 0 370 372" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+    <defs><radialGradient id="an-rg" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="rgba(90,170,255,.45)"/><stop offset="70%" stop-color="rgba(70,150,255,.22)"/><stop offset="100%" stop-color="rgba(70,150,255,.08)"/></radialGradient>
+    <filter id="an-glow"><feGaussianBlur stdDeviation="2.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+    ${web}${spokes}
+    <polygon points="${valp}" fill="url(#an-rg)" stroke="#6fc0ff" stroke-width="2.4" filter="url(#an-glow)"/>
+    ${dots}${icons}${lbls}
+    <circle cx="${cx}" cy="${cy}" r="35" fill="rgba(8,16,30,.85)" stroke="rgba(120,170,255,.35)" stroke-width="1"/>
+    <text x="${cx}" y="${cy-4}" text-anchor="middle" font-size="22" font-weight="800" fill="#cfe6ff" font-family="Arial">62%</text>
+    <text x="${cx}" y="${cy+14}" text-anchor="middle" font-size="9" letter-spacing="1" fill="#7d92b4" font-family="Arial">БАЛАНС</text>
+  </svg>`;
+  document.getElementById('an-radar').innerHTML=radarSvg;
+
+  // дропдаун "Искры ▾" — демо-отклик переключения метрики графика (без реального пересчёта данных)
+  document.querySelector('#screen-analytics .chartDrop').addEventListener('click', function(){
+    this.style.borderColor='rgba(90,180,255,.5)';
+    setTimeout(()=>this.style.borderColor='',300);
+  });
+})();
+
+/* ============================================================
+   ЭКРАН: ПРОФИЛЬ — JS (изолирован)
+   ============================================================ */
+(function(){
+  const C=[
+   {n:'Тело',f:'body',c:'var(--body)',lv:1,xp:120},
+   {n:'Разум',f:'mind',c:'var(--mind)',lv:1,xp:80},
+   {n:'Проекты',f:'projects',c:'var(--projects)',lv:1,xp:60},
+   {n:'Соц. связи',f:'social',c:'var(--social)',lv:1,xp:90},
+   {n:'Деньги',f:'money',c:'var(--money)',lv:1,xp:110},
+   {n:'Энергия',f:'energy',c:'var(--energy)',lv:1,xp:100},
+   {n:'Дисциплина',f:'discipline',c:'var(--discipline)',lv:2,xp:200},
+   {n:'Креатив',f:'creativity',c:'var(--creativity)',lv:1,xp:70},
+  ];
+  const orbit=document.getElementById('pf-orbit');
+  function layoutOrbit(){
+    const W=orbit.clientWidth, H=orbit.clientHeight;
+    const cx=W/2, cy=H/2;
+    const R=W*0.405;
+    orbit.querySelectorAll('.sphere').forEach((d,i)=>{
+      const ang=(-90 + i*45)*Math.PI/180;
+      const x=cx+R*Math.cos(ang), y=cy+R*Math.sin(ang);
+      d.style.left=x+'px'; d.style.top=y+'px';
+    });
+  }
+  C.forEach((s,i)=>{
+    const d=document.createElement('div');
+    d.className='sphere'; d.style.cssText=`--c:${s.c}`;
+    d.dataset.si=i;
+    d.innerHTML=`<div class="sphereName">${s.n}</div>
+      <div class="sphereBall"><img src="assets/contours/${s.f}.png"><span class="sphereLv">${s.lv}</span></div>
+      <div class="sphereXp">${s.xp} / 600</div>`;
+    orbit.appendChild(d);
+  });
+  layoutOrbit();
+  window.addEventListener('resize',layoutOrbit);
+  new ResizeObserver(layoutOrbit).observe(orbit);
+
+  // клик по сфере контура в Профиле → переходим на экран Контуры (визуальная связь между экранами)
+  orbit.querySelectorAll('.sphere').forEach(el=>{
+    el.addEventListener('click', ()=>showScreen('contours'));
+  });
+})();
+</script>
+</body></html>
